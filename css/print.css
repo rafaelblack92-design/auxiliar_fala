@@ -1,0 +1,61 @@
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+.no-print,
+.skip-link {
+  display: none !important;
+}
+
+html,
+body {
+  background: #FFFFFF !important;
+  color: #000000 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.app-layout {
+  display: block !important;
+  max-inline-size: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.sheet-preview-stage {
+  background: transparent !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+.a4-sheet {
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  max-inline-size: none !important;
+  gap: 7mm !important;
+}
+
+.sheet-block {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.sheet-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+.sheet-clocks-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+
+.sheet-answer-page {
+  break-before: page;
+  page-break-before: always;
+  border-block-start: 0 !important;
+  margin-block-start: 0 !important;
+  padding-block-start: 0 !important;
+}

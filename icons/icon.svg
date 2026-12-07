@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Ícone Som e Hora">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#0D9488"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Relógio + onda sonora estilizada -->
+  <circle cx="256" cy="256" r="168" fill="#FFFFFF" fill-opacity="0.96"/>
+  <circle cx="256" cy="256" r="144" fill="none" stroke="#E0E7FF" stroke-width="10"/>
+  <!-- Marcações das 12, 3, 6, 9 -->
+  <line x1="256" y1="126" x2="256" y2="152" stroke="#4F46E5" stroke-width="14" stroke-linecap="round"/>
+  <line x1="386" y1="256" x2="360" y2="256" stroke="#4F46E5" stroke-width="14" stroke-linecap="round"/>
+  <line x1="256" y1="386" x2="256" y2="360" stroke="#4F46E5" stroke-width="14" stroke-linecap="round"/>
+  <line x1="126" y1="256" x2="152" y2="256" stroke="#4F46E5" stroke-width="14" stroke-linecap="round"/>
+  <!-- Ponteiro das horas -->
+  <line x1="256" y1="256" x2="196" y2="210" stroke="#EA580C" stroke-width="20" stroke-linecap="round"/>
+  <!-- Ponteiro dos minutos -->
+  <line x1="256" y1="256" x2="336" y2="190" stroke="#2563EB" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="16" fill="#1E1B4B"/>
+  <!-- Ondas de som no canto superior direito -->
+  <path d="M398 92 C424 118 424 162 398 188" fill="none" stroke="#FDE047" stroke-width="16" stroke-linecap="round"/>
+  <path d="M430 66 C470 106 470 174 430 214" fill="none" stroke="#FDE047" stroke-width="14" stroke-linecap="round" stroke-opacity="0.8"/>
+</svg>
