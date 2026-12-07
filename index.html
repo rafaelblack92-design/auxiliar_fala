@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4F46E5">
+  <meta name="description" content="Oficina interativa offline para treinar fala, encontros com L e R, LH, CH, X, separação de sílabas, ditado e relógio analógico.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Som & Hora">
+  <title>Radar de Sons | Som & Hora</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/print.css" media="print">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Pular para a atividade</a>
+
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="./icons/icon.svg" alt="" width="40" height="40" class="brand-icon">
+        <div>
+          <h1 class="brand-title">Som &amp; Hora</h1>
+          <p class="brand-subtitle">Oficina de Sons, Sílabas e Relógio</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="stat-pill" aria-label="Estrelas conquistadas">
+          <span aria-hidden="true">⭐</span>
+          <span id="stat-stars">0</span>
+        </div>
+        <div class="stat-pill is-streak" aria-label="Sequência de acertos">
+          <span aria-hidden="true">🔥</span>
+          <span id="stat-streak">0</span>
+        </div>
+        <button type="button" class="icon-btn" id="btn-toggle-mute" aria-pressed="false" aria-label="Silenciar som">
+          🔊
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-install-pwa" hidden>
+          📲 Instalar App
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-open-parents">
+          ⚙️ Pais
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <nav class="app-nav no-print" aria-label="Atividades">
+      <ul class="nav-list" role="list">
+        <li>
+          <button type="button" class="nav-btn is-active" data-tab="sounds" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">🎧</span>
+            <span class="nav-label">Sons</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-btn" data-tab="syllables" aria-current="false">
+            <span class="nav-icon" aria-hidden="true">✂️</span>
+            <span class="nav-label">Sílabas</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-btn" data-tab="spelling" aria-current="false">
+            <span class="nav-icon" aria-hidden="true">✏️</span>
+            <span class="nav-label">Ditado</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-btn" data-tab="clock" aria-current="false">
+            <span class="nav-icon" aria-hidden="true">🕒</span>
+            <span class="nav-label">Relógio</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-btn" data-tab="print" aria-current="false">
+            <span class="nav-icon" aria-hidden="true">🖨️</span>
+            <span class="nav-label">Imprimir</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <main id="main-content" class="app-main" tabindex="-1">
+      <div id="module-container"></div>
+    </main>
+  </div>
+
+  <!-- Modal nativo do Painel dos Pais -->
+  <dialog id="parents-dialog" class="parents-dialog no-print" closedby="any" aria-labelledby="parents-dialog-title">
+    <div class="dialog-header">
+      <h1 id="parents-dialog-title">Painel dos Pais &amp; Configurações</h1>
+      <form method="dialog">
+        <button type="submit" class="icon-btn" aria-label="Fechar painel dos pais">✕</button>
+      </form>
+    </div>
+
+    <div class="dialog-body">
+      <p class="parents-note">
+        Esta ferramenta é um apoio lúdico para praticar em casa e complementar o acompanhamento com o(a) fonoaudiólogo(a).
+        Todos os dados ficam salvos apenas neste dispositivo, sem cadastro nem envio à internet.
+      </p>
+
+      <section class="parents-section">
+        <h2>Desempenho por Habilidade</h2>
+        <div id="parents-stats-body" class="stats-list"></div>
+      </section>
+
+      <section class="parents-section">
+        <h2>Áudio e Voz (Português)</h2>
+        <p id="voice-status-text" class="voice-status"></p>
+        <div class="voice-settings-stack">
+          <div class="voice-settings-row">
+            <label for="voice-select">Voz do narrador:</label>
+            <select id="voice-select"></select>
+          </div>
+          <div class="voice-settings-row">
+            <label for="voice-rate-select">Velocidade padrão:</label>
+            <select id="voice-rate-select">
+              <option value="0.78">Devagar (0.78x)</option>
+              <option value="0.86">Moderada (0.86x)</option>
+              <option value="0.94" selected>Equilibrada (0.94x)</option>
+              <option value="1">Normal (1.0x)</option>
+            </select>
+          </div>
+          <div class="voice-settings-row">
+            <label for="syllable-mode-select">Ritmo das sílabas:</label>
+            <select id="syllable-mode-select">
+              <option value="voice" selected>Palmas + voz sílaba por sílaba</option>
+              <option value="claps-only">Apenas palmas + palavra inteira</option>
+            </select>
+          </div>
+          <div class="voice-settings-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-test-voice">🔊 Testar palavras</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-test-syllables">👏 Testar "ô-ni-bus"</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="parents-section">
+        <h2>Dicas rápidas para praticar juntos</h2>
+        <ul class="tips-list">
+          <li><strong>Encontros com L e R:</strong> Peça para ela falar devagar esticando a sílaba (<em>sim-p<strong>lll</strong>es</em>, <em>p<strong>lll</strong>aca</em>, <em>p<strong>rrr</strong>ato</em>).</li>
+          <li><strong>Separação de sílabas:</strong> Bater palmas ou dar leves toques na mesa ajuda o cérebro a sentir onde a sílaba abre (<em>Ô - NI - BUS</em>).</li>
+          <li><strong>Sessões curtas:</strong> 10 a 15 minutos por dia, sem pressão, costumam render muito mais do que treinos longos.</li>
+        </ul>
+      </section>
+
+      <div class="dialog-footer">
+        <p id="reset-confirm-msg" class="reset-warning">Clique novamente para confirmar e zerar todas as estrelas e estatísticas.</p>
+        <div class="dialog-footer-actions">
+          <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-reset-progress">Zerar progresso</button>
+          <form method="dialog">
+            <button type="submit" class="btn btn-primary" autofocus>Concluir</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
