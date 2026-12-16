@@ -50,6 +50,9 @@ const PAIR_FILTERS = [
 const MORE_FILL_FILTERS = [
   { id: 'rr', label: 'R ou RR' },
   { id: 'som-s', label: 'S, SS, C ou Ç' },
+  { id: 'l-u', label: 'L ou U no fim' },
+  { id: 'g-j', label: 'G ou J' },
+  { id: 's-z', label: 'S ou Z' },
   { id: 'm-n', label: 'M ou N' },
   { id: 'nh', label: 'NH ou LH' },
   { id: 'surdas', label: 'P/B, T/D, F/V, C/G' }
@@ -60,6 +63,9 @@ const FILL_PROMPTS = {
   'fill-chx': 'As letras CH e X podem ter o mesmo som! Qual delas completa esta palavra?',
   rr: 'O R desta palavra é forte ou fraquinho? Escolha R ou RR.',
   'som-s': 'O som é de S, mas qual letra usamos aqui?',
+  'l-u': 'No final da sílaba o L tem som parecido com U! Qual letra completa esta palavra?',
+  'g-j': 'G (antes de E/I) e J têm o mesmo som! Qual delas usamos aqui?',
+  's-z': 'O som é de Z, mas será com S entre vogais ou com Z?',
   'm-n': 'Antes de P e B usamos M. Qual letra completa a palavra?',
   nh: 'Escute: é o som de NH, de LH ou só N/L?',
   surdas: 'Ponha a mão no pescoço e fale devagar: vibra ou não vibra?'
@@ -176,7 +182,7 @@ export function createSoundsModule(container, { recordResult }) {
 
     if (isCorrect) {
       answered = true;
-      speech.playSuccess();
+      speech.playPraise();
       buttons.forEach((btn) => {
         const w = btn.dataset.word;
         if (w === current.target.word) {
@@ -217,7 +223,7 @@ export function createSoundsModule(container, { recordResult }) {
 
     if (isCorrect) {
       answered = true;
-      speech.playSuccess();
+      speech.playPraise();
       if (slotEl) {
         slotEl.textContent = item.answer.toUpperCase();
         slotEl.classList.add('is-filled');
@@ -361,8 +367,11 @@ export function createSoundsModule(container, { recordResult }) {
     container.innerHTML = `
       <section class="module-shell">
         <header class="module-header">
-          <h2>Radar de Sons</h2>
-          <p>Treine o ouvido e a fala: <strong>L</strong>, <strong>R</strong>, <strong>RR</strong>, <strong>LH</strong>, <strong>NH</strong>, <strong>CH</strong>, <strong>X</strong>, <strong>S/SS/Ç</strong>, <strong>P/B</strong>, <strong>F/V</strong> e muito mais.</p>
+          <div class="module-header-row">
+            <h2>Radar de Sons</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-sounds-inst">🔊 Ouvir instrução</button>
+          </div>
+          <p>Treine o ouvido e a fala: <strong>L</strong>, <strong>R</strong>, <strong>RR</strong>, <strong>LH</strong>, <strong>NH</strong>, <strong>CH</strong>, <strong>X</strong>, <strong>L/U</strong>, <strong>G/J</strong>, <strong>S/SS/Ç/Z</strong> e muito mais.</p>
         </header>
         ${modeTabs}
         ${bodyHtml}
@@ -400,6 +409,10 @@ export function createSoundsModule(container, { recordResult }) {
       });
     });
 
+    container.querySelector('#btn-sounds-inst')?.addEventListener('click', () => {
+      speech.speakUi('inst-sounds', 'Toque para ouvir a palavra com atenção e escolha a opção certa.');
+    });
+
     container.querySelector('#btn-speak-normal')?.addEventListener('click', () => speakCurrent(false));
     container.querySelector('#btn-speak-slow')?.addEventListener('click', () => speakCurrent(true));
     container.querySelector('#btn-word-by-word')?.addEventListener('click', speakTwisterWordByWord);
@@ -416,7 +429,7 @@ export function createSoundsModule(container, { recordResult }) {
       if (answered) return;
       answered = true;
       recordResult('trava-linguas', true);
-      speech.playSuccess();
+      speech.playPraise();
       e.currentTarget.disabled = true;
       const fb = container.querySelector('#sounds-feedback');
       fb.className = 'feedback-box is-success';

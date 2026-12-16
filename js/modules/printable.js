@@ -70,7 +70,7 @@ export function createPrintableModule(container) {
     const chxItems = shuffle(FILL_CHALLENGES.filter((c) => c.mode === 'ch-x')).slice(0, 4);
     const lhNhItems = shuffle(FILL_CHALLENGES.filter((c) => c.mode === 'lh' || c.mode === 'nh')).slice(0, 4);
     const moreOrthoItems = shuffle(
-      FILL_CHALLENGES.filter((c) => ['rr', 'som-s', 'm-n', 'surdas'].includes(c.mode))
+      FILL_CHALLENGES.filter((c) => ['rr', 'som-s', 'm-n', 'surdas', 'l-u', 'g-j', 's-z'].includes(c.mode))
     ).slice(0, 8);
 
     const syllablesItems = shuffle(WORDS.filter((w) => w.syllables.length >= 2)).slice(0, 8);
@@ -156,7 +156,7 @@ export function createPrintableModule(container) {
       const num = sectionNum++;
       sections.push(`
         <section class="sheet-block">
-          <h3>${num}. Desafio de Ortografia (R/RR, S/SS/Ç, M/N, P/B, F/V):</h3>
+          <h3>${num}. Desafio de Ortografia (R/RR, S/SS/Ç, L/U, G/J, S/Z, M/N):</h3>
           <p class="sheet-tip">Lembrete: antes de <strong>P</strong> e <strong>B</strong> usamos <strong>M</strong>; entre vogais, som forte de R usa <strong>RR</strong>.</p>
           <div class="sheet-grid-2">
             ${sheetData.moreOrthoItems
@@ -348,7 +348,7 @@ export function createPrintableModule(container) {
               </label>
               <label class="check-card">
                 <input type="checkbox" data-cfg="includeMoreOrtho" ${config.includeMoreOrtho ? 'checked' : ''}>
-                <span>R/RR, S/SS/Ç, M/N, P/B</span>
+                <span>R/RR, S/SS/Ç, L/U, G/J, S/Z</span>
               </label>
               <label class="check-card">
                 <input type="checkbox" data-cfg="includeSyllables" ${config.includeSyllables ? 'checked' : ''}>

@@ -99,6 +99,38 @@ export const CATEGORY_META = {
     color: '#65A30D',
     description: 'Palavras com QU e GU, como queijo, foguete e esquilo.'
   },
+  'coda-l': {
+    id: 'coda-l',
+    label: 'L no fim da sílaba (L ou U)',
+    shortLabel: 'L ou U',
+    badge: 'PA-PEL · SOL',
+    color: '#0891B2',
+    description: 'L no fim da sílaba que tem som parecido com U: papel, anel, balde, futebol.'
+  },
+  'g-j': {
+    id: 'g-j',
+    label: 'G ou J (GE/GI e JE/JI)',
+    shortLabel: 'G / J',
+    badge: 'GE · GI · JE',
+    color: '#D97706',
+    description: 'Palavras em que G e J têm o mesmo som: gelo, relógio, tijolo, jipe.'
+  },
+  's-z': {
+    id: 's-z',
+    label: 'S com som de Z e Z',
+    shortLabel: 'S ou Z',
+    badge: 'CA-SA · ZE-BRA',
+    color: '#059669',
+    description: 'Quando usar S entre vogais (casa, mesa, tesoura) ou Z (fazenda, buzina).'
+  },
+  'h-mudo': {
+    id: 'h-mudo',
+    label: 'H no começo da palavra',
+    shortLabel: 'H inicial',
+    badge: 'HO-RA · HO-JE',
+    color: '#6366F1',
+    description: 'Palavras que começam com a letra H (que não tem som): hora, hoje, horta, herói.'
+  },
   silabas: {
     id: 'silabas',
     label: 'Separação Especial',
@@ -380,7 +412,83 @@ export const WORDS = [
   { word: 'macaco', syllables: ['ma', 'ca', 'co'], category: 'silabas', focus: 'ma-ca-co', emoji: '🐒', hint: 'Animal que pula nas árvores.', rule: 'ma-CA-co: três palmas.' },
   { word: 'girafa', syllables: ['gi', 'ra', 'fa'], category: 'silabas', focus: 'gi-ra-fa', emoji: '🦒', hint: 'Animal de pescoço comprido.', rule: 'gi-RA-fa: três palmas.' },
   { word: 'boneca', syllables: ['bo', 'ne', 'ca'], category: 'silabas', focus: 'bo-ne-ca', emoji: '🪆', hint: 'Brinquedo em forma de pessoa.', rule: 'bo-NE-ca: três palmas.' },
-  { word: 'tomate', syllables: ['to', 'ma', 'te'], category: 'silabas', focus: 'to-ma-te', emoji: '🍅', hint: 'Fruto vermelho da salada.', rule: 'to-MA-te: três palmas.' }
+  { word: 'tomate', syllables: ['to', 'ma', 'te'], category: 'silabas', focus: 'to-ma-te', emoji: '🍅', hint: 'Fruto vermelho da salada.', rule: 'to-MA-te: três palmas.' },
+
+  // === L NO FIM DA SÍLABA (L OU U) ===
+  { word: 'papel', syllables: ['pa', 'pel'], category: 'coda-l', focus: 'l', emoji: '📄', hint: 'Folha onde escrevemos e desenhamos.', rule: 'pa-PEL termina com L, não com U!' },
+  { word: 'anel', syllables: ['a', 'nel'], category: 'coda-l', focus: 'l', emoji: '💍', hint: 'Usamos no dedo.', rule: 'a-NEL termina com L (no plural vira anéis).' },
+  { word: 'pastel', syllables: ['pas', 'tel'], category: 'coda-l', focus: 'l', emoji: '🥟', hint: 'Salgado crocante de feira.', rule: 'pas-TEL termina com L.' },
+  { word: 'caracol', syllables: ['ca', 'ra', 'col'], category: 'coda-l', focus: 'l', emoji: '🐌', hint: 'Carrega a casinha nas costas.', rule: 'ca-ra-COL termina com L.' },
+  { word: 'girassol', syllables: ['gi', 'ras', 'sol'], category: 'coda-l', focus: 'l', emoji: '🌻', hint: 'Flor amarela que segue o sol.', rule: 'gi-ras-SOL: SS se separa e termina com L.' },
+  { word: 'futebol', syllables: ['fu', 'te', 'bol'], category: 'coda-l', focus: 'l', emoji: '⚽', hint: 'Esporte com bola e gol.', rule: 'fu-te-BOL termina com L.' },
+  { word: 'pincel', syllables: ['pin', 'cel'], category: 'coda-l', focus: 'l', emoji: '🖌️', hint: 'Usamos para pintar com tinta.', rule: 'pin-CEL termina com L.' },
+  { word: 'jornal', syllables: ['jor', 'nal'], category: 'coda-l', focus: 'l', emoji: '📰', hint: 'Traz as notícias do dia.', rule: 'jor-NAL: tem R e L fechando as sílabas.' },
+  { word: 'quintal', syllables: ['quin', 'tal'], category: 'coda-l', focus: 'l', emoji: '🏡', hint: 'Área aberta atrás da casa.', rule: 'quin-TAL termina com L.' },
+  { word: 'azul', syllables: ['a', 'zul'], category: 'coda-l', focus: 'l', emoji: '🔵', hint: 'Cor do céu limpo.', rule: 'a-ZUL termina com L (no plural vira azuis).' },
+  { word: 'funil', syllables: ['fu', 'nil'], category: 'coda-l', focus: 'l', emoji: '🧪', hint: 'Ajuda a despejar líquidos sem derramar.', rule: 'fu-NIL termina com L.' },
+  { word: 'barril', syllables: ['bar', 'ril'], category: 'coda-l', focus: 'l', emoji: '🛢️', hint: 'Recipiente redondo de madeira ou metal.', rule: 'bar-RIL: RR se separa e termina com L.' },
+  { word: 'balde', syllables: ['bal', 'de'], category: 'coda-l', focus: 'l', emoji: '🪣', hint: 'Levamos água ou areia na praia.', rule: 'BAL-de se escreve com L, não com U.' },
+  { word: 'calça', syllables: ['cal', 'ça'], category: 'coda-l', focus: 'l', emoji: '👖', hint: 'Roupa que veste as pernas.', rule: 'CAL-ça leva L na primeira sílaba e Ç na segunda.' },
+  { word: 'polvo', syllables: ['pol', 'vo'], category: 'coda-l', focus: 'l', emoji: '🐙', hint: 'Animal marinho de oito tentáculos.', rule: 'POL-vo se escreve com L.' },
+  { word: 'pulseira', syllables: ['pul', 'sei', 'ra'], category: 'coda-l', focus: 'l', emoji: '📿', hint: 'Enfeite que usamos no pulso.', rule: 'pul-SEI-ra: vem de pulso, por isso usa L!' },
+  { word: 'filme', syllables: ['fil', 'me'], category: 'coda-l', focus: 'l', emoji: '🎞️', hint: 'Assistimos no cinema ou na TV.', rule: 'FIL-me leva L no fim da primeira sílaba.' },
+  { word: 'sol', syllables: ['sol'], category: 'coda-l', focus: 'l', emoji: '☀️', hint: 'Estrela que ilumina o nosso dia.', rule: 'SOL tem uma sílaba só e termina com L.' },
+  { word: 'mel', syllables: ['mel'], category: 'coda-l', focus: 'l', emoji: '🍯', hint: 'Doce feito pelas abelhas.', rule: 'MEL termina com L.' },
+  { word: 'farol', syllables: ['fa', 'rol'], category: 'coda-l', focus: 'l', emoji: '🚨', hint: 'Luz que guia navios ou carros.', rule: 'fa-ROL termina com L.' },
+  { word: 'túnel', syllables: ['tú', 'nel'], category: 'coda-l', focus: 'l', emoji: '🚇', hint: 'Passagem por dentro da montanha.', rule: 'TÚ-nel tem acento no U e termina com L.' },
+  { word: 'alface', syllables: ['al', 'fa', 'ce'], category: 'coda-l', focus: 'l', emoji: '🥬', hint: 'Folha verdinha da salada.', rule: 'al-FA-ce começa com AL.' },
+
+  // === G OU J ===
+  { word: 'gelo', syllables: ['ge', 'lo'], category: 'g-j', focus: 'g', emoji: '🧊', hint: 'Água congelada bem geladinha.', rule: 'GE-lo começa com G.' },
+  { word: 'gelatina', syllables: ['ge', 'la', 'ti', 'na'], category: 'g-j', focus: 'g', emoji: '🍮', hint: 'Sobremesa colorida que treme.', rule: 'ge-la-TI-na começa com G.' },
+  { word: 'gigante', syllables: ['gi', 'gan', 'te'], category: 'g-j', focus: 'g', emoji: '🗿', hint: 'Alguém muito grande.', rule: 'gi-GAN-te usa G nas duas primeiras sílabas.' },
+  { word: 'relógio', syllables: ['re', 'ló', 'gi', 'o'], category: 'g-j', focus: 'g', emoji: '⌚', hint: 'Mostra as horas.', rule: 're-LÓ-gi-o usa G (dica: palavras terminadas em -gio usam G!).' },
+  { word: 'mágica', syllables: ['má', 'gi', 'ca'], category: 'g-j', focus: 'g', emoji: '🪄', hint: 'Truque incrível do mágico.', rule: 'MÁ-gi-ca usa G e tem acento no A.' },
+  { word: 'colégio', syllables: ['co', 'lé', 'gi', 'o'], category: 'g-j', focus: 'g', emoji: '🏫', hint: 'Outro nome para escola.', rule: 'co-LÉ-gi-o termina em -gio, por isso usa G.' },
+  { word: 'página', syllables: ['pá', 'gi', 'na'], category: 'g-j', focus: 'g', emoji: '📖', hint: 'Folha numerada de um livro.', rule: 'PÁ-gi-na usa G.' },
+  { word: 'viagem', syllables: ['vi', 'a', 'gem'], category: 'g-j', focus: 'g', emoji: '✈️', hint: 'Passeio para outra cidade ou país.', rule: 'Palavras terminadas em -agem (viagem, garagem) usam G!' },
+  { word: 'garagem', syllables: ['ga', 'ra', 'gem'], category: 'g-j', focus: 'g', emoji: '🚘', hint: 'Onde guardamos o carro.', rule: 'ga-RA-gem termina em -agem, por isso usa G!' },
+  { word: 'tijolo', syllables: ['ti', 'jo', 'lo'], category: 'g-j', focus: 'j', emoji: '🧱', hint: 'Bloco usado para construir paredes.', rule: 'ti-JO-lo usa J (antes de O, só J tem esse som!).' },
+  { word: 'jipe', syllables: ['ji', 'pe'], category: 'g-j', focus: 'j', emoji: '🚙', hint: 'Carro forte para trilhas de terra.', rule: 'JI-pe começa com J.' },
+  { word: 'laranja', syllables: ['la', 'ran', 'ja'], category: 'g-j', focus: 'j', emoji: '🍊', hint: 'Fruta cítrica usada para fazer suco.', rule: 'la-RAN-ja usa J.' },
+  { word: 'beijo', syllables: ['bei', 'jo'], category: 'g-j', focus: 'j', emoji: '😘', hint: 'Carinho dado com os lábios.', rule: 'BEI-jo usa J.' },
+  { word: 'sujeira', syllables: ['su', 'jei', 'ra'], category: 'g-j', focus: 'j', emoji: '🧹', hint: 'O contrário de limpeza.', rule: 'su-JEI-ra vem de sujo, por isso usa J!' },
+  { word: 'pijama', syllables: ['pi', 'ja', 'ma'], category: 'g-j', focus: 'j', emoji: '🛌', hint: 'Roupa confortável de dormir.', rule: 'pi-JA-ma usa J.' },
+  { word: 'jeito', syllables: ['jei', 'to'], category: 'g-j', focus: 'j', emoji: '👌', hint: 'Maneira de fazer alguma coisa.', rule: 'JEI-to começa com J.' },
+  { word: 'cereja', syllables: ['ce', 're', 'ja'], category: 'g-j', focus: 'j', emoji: '🍒', hint: 'Frutinha vermelha no topo do bolo.', rule: 'ce-RE-ja termina com J.' },
+  { word: 'caju', syllables: ['ca', 'ju'], category: 'g-j', focus: 'j', emoji: '🥭', hint: 'Fruta brasileira com castanha na ponta.', rule: 'Palavras indígenas como caju usam J!' },
+
+  // === S COM SOM DE Z E Z ===
+  { word: 'casa', syllables: ['ca', 'sa'], category: 's-z', focus: 's', emoji: '🏠', hint: 'Nosso lar.', rule: 'Um S sozinho entre duas vogais tem som de Z: CA-SA.' },
+  { word: 'mesa', syllables: ['me', 'sa'], category: 's-z', focus: 's', emoji: '🪑', hint: 'Onde comemos e estudamos.', rule: 'ME-SA se escreve com S entre vogais.' },
+  { word: 'camisa', syllables: ['ca', 'mi', 'sa'], category: 's-z', focus: 's', emoji: '👔', hint: 'Roupa com botões ou manga.', rule: 'ca-MI-sa usa S com som de Z.' },
+  { word: 'tesoura', syllables: ['te', 'sou', 'ra'], category: 's-z', focus: 's', emoji: '✂️', hint: 'Usamos para recortar papel.', rule: 'te-SOU-ra usa S entre vogais.' },
+  { word: 'raposa', syllables: ['ra', 'po', 'sa'], category: 's-z', focus: 's', emoji: '🦊', hint: 'Animal esperto de rabo felpudo.', rule: 'ra-PO-sa usa S.' },
+  { word: 'parafuso', syllables: ['pa', 'ra', 'fu', 'so'], category: 's-z', focus: 's', emoji: '🔩', hint: 'Peça de metal que gira com a chave.', rule: 'pa-ra-FU-so usa S entre vogais.' },
+  { word: 'casaco', syllables: ['ca', 'sa', 'co'], category: 's-z', focus: 's', emoji: '🧥', hint: 'Usamos para esquentar no frio.', rule: 'ca-SA-co usa S com som de Z.' },
+  { word: 'besouro', syllables: ['be', 'sou', 'ro'], category: 's-z', focus: 's', emoji: '🪲', hint: 'Inseto de casquinha dura.', rule: 'be-SOU-ro usa S.' },
+  { word: 'vaso', syllables: ['va', 'so'], category: 's-z', focus: 's', emoji: '🏺', hint: 'Onde plantamos flores.', rule: 'VA-SO se escreve com S.' },
+  { word: 'azeitona', syllables: ['a', 'zei', 'to', 'na'], category: 's-z', focus: 'z', emoji: '🫒', hint: 'Frutinha verde ou preta da pizza.', rule: 'a-zei-TO-na usa Z.' },
+  { word: 'buzina', syllables: ['bu', 'zi', 'na'], category: 's-z', focus: 'z', emoji: '📯', hint: 'Som que o carro faz para avisar.', rule: 'bu-ZI-na usa Z.' },
+  { word: 'fazenda', syllables: ['fa', 'zen', 'da'], category: 's-z', focus: 'z', emoji: '🚜', hint: 'Lugar no campo com plantações e animais.', rule: 'fa-ZEN-da usa Z.' },
+  { word: 'nariz', syllables: ['na', 'riz'], category: 's-z', focus: 'z', emoji: '👃', hint: 'Usamos para cheirar.', rule: 'na-RIZ termina com Z.' },
+  { word: 'feliz', syllables: ['fe', 'liz'], category: 's-z', focus: 'z', emoji: '😊', hint: 'Quem está contente.', rule: 'fe-LIZ termina com Z.' },
+  { word: 'beleza', syllables: ['be', 'le', 'za'], category: 's-z', focus: 'z', emoji: '✨', hint: 'Qualidade do que é bonito.', rule: 'Palavras terminadas em -eza (beleza, natureza) usam Z!' },
+  { word: 'natureza', syllables: ['na', 'tu', 're', 'za'], category: 's-z', focus: 'z', emoji: '🌿', hint: 'Florestas, rios, animais e plantas.', rule: 'na-tu-RE-za termina em -eza, com Z.' },
+  { word: 'amizade', syllables: ['a', 'mi', 'za', 'de'], category: 's-z', focus: 'z', emoji: '🤗', hint: 'Carinho entre amigos.', rule: 'a-mi-ZA-de usa Z.' },
+  { word: 'azedo', syllables: ['a', 'ze', 'do'], category: 's-z', focus: 'z', emoji: '🍋', hint: 'O gosto do limão.', rule: 'a-ZE-do usa Z.' },
+
+  // === H NO INÍCIO (H MUDO) ===
+  { word: 'hora', syllables: ['ho', 'ra'], category: 'h-mudo', focus: 'h', emoji: '🕒', hint: 'O que vemos no relógio.', rule: 'HO-ra começa com H mudo!' },
+  { word: 'hoje', syllables: ['ho', 'je'], category: 'h-mudo', focus: 'h', emoji: '📅', hint: 'O dia de agora.', rule: 'HO-je começa com H e usa J.' },
+  { word: 'homem', syllables: ['ho', 'mem'], category: 'h-mudo', focus: 'h', emoji: '👨', hint: 'Pessoa adulta do sexo masculino.', rule: 'HO-mem começa com H e termina com M.' },
+  { word: 'horta', syllables: ['hor', 'ta'], category: 'h-mudo', focus: 'h', emoji: '🥕', hint: 'Lugar onde plantamos verduras e legumes.', rule: 'HOR-ta começa com H e tem R fechando a sílaba.' },
+  { word: 'hospital', syllables: ['hos', 'pi', 'tal'], category: 'h-mudo', focus: 'h', emoji: '🏥', hint: 'Onde os médicos cuidam da saúde.', rule: 'hos-pi-TAL começa com H e termina com L.' },
+  { word: 'harpa', syllables: ['har', 'pa'], category: 'h-mudo', focus: 'h', emoji: '🪕', hint: 'Instrumento musical grande de cordas.', rule: 'HAR-pa começa com H.' },
+  { word: 'herói', syllables: ['he', 'rói'], category: 'h-mudo', focus: 'h', emoji: '🦸', hint: 'Personagem corajoso que ajuda os outros.', rule: 'he-RÓI começa com H e tem acento no Ó.' },
+  { word: 'hélice', syllables: ['hé', 'li', 'ce'], category: 'h-mudo', focus: 'h', emoji: '🚁', hint: 'Pá que gira no helicóptero ou ventilador.', rule: 'HÉ-li-ce começa com H e tem acento no É.' },
+  { word: 'higiene', syllables: ['hi', 'gi', 'e', 'ne'], category: 'h-mudo', focus: 'h', emoji: '🧼', hint: 'Cuidado com a limpeza do corpo.', rule: 'hi-gi-E-ne começa com H e tem 4 sílabas.' },
+  { word: 'humano', syllables: ['hu', 'ma', 'no'], category: 'h-mudo', focus: 'h', emoji: '🧑', hint: 'Ser humano, pessoa.', rule: 'hu-MA-no começa com H mudo.' }
 ];
 
 /**
@@ -431,7 +539,13 @@ export const MINIMAL_PAIRS = [
   { group: 'surdas', a: { word: 'tia', emoji: '👩', highlight: 't' }, b: { word: 'dia', emoji: '🌞', highlight: 'd' }, tip: 'T não vibra; D vibra. Ponha a mão no pescoço e compare.' },
   { group: 'surdas', a: { word: 'cola', emoji: '🧴', highlight: 'c' }, b: { word: 'gola', emoji: '👔', highlight: 'g' }, tip: 'COLA começa com C (sem vibrar); GOLA começa com G (vibrando).' },
   { group: 'surdas', a: { word: 'caça', emoji: '🏹', highlight: 'ç' }, b: { word: 'casa', emoji: '🏠', highlight: 's' }, tip: 'Em CAÇA o som é de S; em CASA o S entre vogais tem som de Z.' },
-  { group: 'surdas', a: { word: 'roça', emoji: '🌽', highlight: 'ç' }, b: { word: 'rosa', emoji: '🌹', highlight: 's' }, tip: 'ROÇA tem som de S; ROSA tem som de Z.' }
+  { group: 'surdas', a: { word: 'roça', emoji: '🌽', highlight: 'ç' }, b: { word: 'rosa', emoji: '🌹', highlight: 's' }, tip: 'ROÇA tem som de S; ROSA tem som de Z.' },
+  { group: 'surdas', a: { word: 'selo', emoji: '📮', highlight: 's' }, b: { word: 'zelo', emoji: '💛', highlight: 'z' }, tip: 'SELO começa com sopro (S); ZELO faz o pescoço vibrar (Z).' },
+  { group: 'surdas', a: { word: 'bode', emoji: '🐐', highlight: 'b' }, b: { word: 'pode', emoji: '✅', highlight: 'p' }, tip: 'BODE vibra no começo (B); PODE é só um estourinho (P).' },
+  { group: 'surdas', a: { word: 'gato', emoji: '🐱', highlight: 'g' }, b: { word: 'cato', emoji: '🧺', highlight: 'c' }, tip: 'GATO começa vibrando (G); CATO não vibra (C).' },
+  { group: 'rr', a: { word: 'era', emoji: '⏳', highlight: 'r' }, b: { word: 'erra', emoji: '❌', highlight: 'rr' }, tip: 'ERA tem um R fraquinho; ERRA tem RR forte.' },
+  { group: 'lr', a: { word: 'floco', emoji: '❄️', highlight: 'fl' }, b: { word: 'foco', emoji: '🎯', highlight: 'f' }, tip: 'FLOCO tem o som do L logo depois do F.' },
+  { group: 'lr', a: { word: 'prima', emoji: '👧', highlight: 'pr' }, b: { word: 'pima', emoji: '🧵', highlight: 'p' }, tip: 'PRIMA tem o R vibrando junto do P.' }
 ];
 
 /**
@@ -565,7 +679,47 @@ export const FILL_CHALLENGES = [
   { mode: 'surdas', word: 'fruta', before: '', answer: 'f', after: 'ruta', options: ['f', 'v'], emoji: '🍓', rule: 'FRUTA começa com F.' },
   { mode: 'surdas', word: 'girafa', before: '', answer: 'g', after: 'irafa', options: ['c', 'g'], emoji: '🦒', rule: 'GIRAFA começa com G.' },
   { mode: 'surdas', word: 'jacaré', before: 'ja', answer: 'c', after: 'aré', options: ['c', 'g'], emoji: '🐊', rule: 'ja-ca-RÉ usa C.' },
-  { mode: 'surdas', word: 'macaco', before: 'ma', answer: 'c', after: 'aco', options: ['c', 'g'], emoji: '🐒', rule: 'ma-CA-co usa C.' }
+  { mode: 'surdas', word: 'macaco', before: 'ma', answer: 'c', after: 'aco', options: ['c', 'g'], emoji: '🐒', rule: 'ma-CA-co usa C.' },
+
+  // L ou U no fim da sílaba
+  { mode: 'l-u', word: 'papel', before: 'pape', answer: 'l', after: '', options: ['l', 'u'], emoji: '📄', rule: 'pa-PEL termina com L (plural: papéis).' },
+  { mode: 'l-u', word: 'anel', before: 'ane', answer: 'l', after: '', options: ['l', 'u'], emoji: '💍', rule: 'a-NEL termina com L (plural: anéis).' },
+  { mode: 'l-u', word: 'futebol', before: 'futebo', answer: 'l', after: '', options: ['l', 'u'], emoji: '⚽', rule: 'fu-te-BOL termina com L.' },
+  { mode: 'l-u', word: 'balde', before: 'ba', answer: 'l', after: 'de', options: ['l', 'u'], emoji: '🪣', rule: 'BAL-de usa L.' },
+  { mode: 'l-u', word: 'chapéu', before: 'chapé', answer: 'u', after: '', options: ['l', 'u'], emoji: '👒', rule: 'cha-PÉU termina com U (plural: chapéus).' },
+  { mode: 'l-u', word: 'degrau', before: 'degra', answer: 'u', after: '', options: ['l', 'u'], emoji: '🪜', rule: 'de-GRAU termina com U.' },
+  { mode: 'l-u', word: 'pastel', before: 'paste', answer: 'l', after: '', options: ['l', 'u'], emoji: '🥟', rule: 'pas-TEL termina com L (plural: pastéis).' },
+  { mode: 'l-u', word: 'caracol', before: 'caraco', answer: 'l', after: '', options: ['l', 'u'], emoji: '🐌', rule: 'ca-ra-COL termina com L.' },
+  { mode: 'l-u', word: 'flauta', before: 'fla', answer: 'u', after: 'ta', options: ['l', 'u'], emoji: '🪈', rule: 'FLAU-ta usa U.' },
+  { mode: 'l-u', word: 'pulseira', before: 'pu', answer: 'l', after: 'seira', options: ['l', 'u'], emoji: '📿', rule: 'pul-SEI-ra vem de pulso, por isso usa L!' },
+  { mode: 'l-u', word: 'azul', before: 'azu', answer: 'l', after: '', options: ['l', 'u'], emoji: '🔵', rule: 'a-ZUL termina com L.' },
+  { mode: 'l-u', word: 'baú', before: 'ba', answer: 'ú', after: '', options: ['l', 'ú'], emoji: '🧰', rule: 'ba-Ú termina com Ú acentuado.' },
+
+  // G ou J
+  { mode: 'g-j', word: 'gelo', before: '', answer: 'g', after: 'elo', options: ['g', 'j'], emoji: '🧊', rule: 'GE-lo começa com G.' },
+  { mode: 'g-j', word: 'girafa', before: '', answer: 'g', after: 'irafa', options: ['g', 'j'], emoji: '🦒', rule: 'gi-RA-fa começa com G.' },
+  { mode: 'g-j', word: 'relógio', before: 'reló', answer: 'g', after: 'io', options: ['g', 'j'], emoji: '⌚', rule: 'Palavras terminadas em -gio usam G!' },
+  { mode: 'g-j', word: 'viagem', before: 'via', answer: 'g', after: 'em', options: ['g', 'j'], emoji: '✈️', rule: 'Palavras terminadas em -agem usam G!' },
+  { mode: 'g-j', word: 'garagem', before: 'gara', answer: 'g', after: 'em', options: ['g', 'j'], emoji: '🚘', rule: 'ga-RA-gem termina em -agem, com G!' },
+  { mode: 'g-j', word: 'jipe', before: '', answer: 'j', after: 'ipe', options: ['g', 'j'], emoji: '🚙', rule: 'JI-pe começa com J.' },
+  { mode: 'g-j', word: 'jeito', before: '', answer: 'j', after: 'eito', options: ['g', 'j'], emoji: '👌', rule: 'JEI-to começa com J.' },
+  { mode: 'g-j', word: 'sujeira', before: 'su', answer: 'j', after: 'eira', options: ['g', 'j'], emoji: '🧹', rule: 'su-JEI-ra vem de sujo, então usa J!' },
+  { mode: 'g-j', word: 'mágica', before: 'má', answer: 'g', after: 'ica', options: ['g', 'j'], emoji: '🪄', rule: 'MÁ-gi-ca usa G.' },
+  { mode: 'g-j', word: 'hoje', before: 'ho', answer: 'j', after: 'e', options: ['g', 'j'], emoji: '📅', rule: 'HO-je se escreve com J.' },
+
+  // S ou Z
+  { mode: 's-z', word: 'casa', before: 'ca', answer: 's', after: 'a', options: ['s', 'z'], emoji: '🏠', rule: 'CA-SA se escreve com S entre vogais.' },
+  { mode: 's-z', word: 'mesa', before: 'me', answer: 's', after: 'a', options: ['s', 'z'], emoji: '🪑', rule: 'ME-SA se escreve com S.' },
+  { mode: 's-z', word: 'tesoura', before: 'te', answer: 's', after: 'oura', options: ['s', 'z'], emoji: '✂️', rule: 'te-SOU-ra se escreve com S.' },
+  { mode: 's-z', word: 'camisa', before: 'cami', answer: 's', after: 'a', options: ['s', 'z'], emoji: '👔', rule: 'ca-MI-sa se escreve com S.' },
+  { mode: 's-z', word: 'raposa', before: 'rapo', answer: 's', after: 'a', options: ['s', 'z'], emoji: '🦊', rule: 'ra-PO-sa se escreve com S.' },
+  { mode: 's-z', word: 'fazenda', before: 'fa', answer: 'z', after: 'enda', options: ['s', 'z'], emoji: '🚜', rule: 'fa-ZEN-da se escreve com Z.' },
+  { mode: 's-z', word: 'buzina', before: 'bu', answer: 'z', after: 'ina', options: ['s', 'z'], emoji: '📯', rule: 'bu-ZI-na se escreve com Z.' },
+  { mode: 's-z', word: 'azeitona', before: 'a', answer: 'z', after: 'eitona', options: ['s', 'z'], emoji: '🫒', rule: 'a-zei-TO-na se escreve com Z.' },
+  { mode: 's-z', word: 'beleza', before: 'bele', answer: 'z', after: 'a', options: ['s', 'z'], emoji: '✨', rule: 'Palavras terminadas em -eza usam Z!' },
+  { mode: 's-z', word: 'natureza', before: 'nature', answer: 'z', after: 'a', options: ['s', 'z'], emoji: '🌿', rule: 'na-tu-RE-za termina em -eza, com Z!' },
+  { mode: 's-z', word: 'amizade', before: 'ami', answer: 'z', after: 'ade', options: ['s', 'z'], emoji: '🤗', rule: 'a-mi-ZA-de usa Z.' },
+  { mode: 's-z', word: 'nariz', before: 'nari', answer: 'z', after: '', options: ['s', 'z'], emoji: '👃', rule: 'na-RIZ termina com Z.' }
 ];
 
 /**
@@ -590,5 +744,11 @@ export const TONGUE_TWISTERS = [
   { text: 'Glória gosta de globo e de glacê.', focus: ['gl'], emoji: '🌍', skill: 'GL' },
   { text: 'Chico chegou com chuva, chinelo e chocolate.', focus: ['ch'], emoji: '🌧️', skill: 'CH' },
   { text: 'Bruno brinca com o brinquedo brilhante.', focus: ['br', 'lh'], emoji: '🧸', skill: 'BR e LH' },
-  { text: 'Flávia faz flores de flanela.', focus: ['fl'], emoji: '🌸', skill: 'FL' }
+  { text: 'Flávia faz flores de flanela.', focus: ['fl'], emoji: '🌸', skill: 'FL' },
+  { text: 'O pato perto da porta pediu um prato de pipoca.', focus: ['p', 'pr'], emoji: '🦆', skill: 'P e PR' },
+  { text: 'Bia botou a blusa branca no bloco de brinquedos.', focus: ['bl', 'br'], emoji: '👕', skill: 'BL e BR' },
+  { text: 'O coelho colheu folhas molhadas no telhado.', focus: ['lh'], emoji: '🐰', skill: 'LH' },
+  { text: 'O peixe puxou a caixa roxa cheia de ameixas.', focus: ['x', 'ch'], emoji: '🐟', skill: 'X e CH' },
+  { text: 'A galinha da vizinha fez o ninho na montanha.', focus: ['nh'], emoji: '🐔', skill: 'NH' },
+  { text: 'O caracol carregou o papel azul até o quintal.', focus: ['l'], emoji: '🐌', skill: 'L no fim da sílaba' }
 ];

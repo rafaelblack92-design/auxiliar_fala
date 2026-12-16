@@ -457,7 +457,7 @@ export function createClockModule(container, { recordResult }) {
 
     if (isCorrect) {
       solved = true;
-      speech.playSuccess();
+      speech.playPraise();
       const trick = use24h ? explain24hTrick(targetTime.hour, 'to-digital') : null;
       feedbackClass = 'feedback-box is-success';
       feedbackHtml = `
@@ -498,7 +498,7 @@ export function createClockModule(container, { recordResult }) {
 
     if (isCorrect) {
       solved = true;
-      speech.playSuccess();
+      speech.playPraise();
       const trick = active24h ? explain24hTrick(targetTime.hour, 'to-analog') : null;
       feedbackClass = 'feedback-box is-success';
       feedbackHtml = `
@@ -534,7 +534,7 @@ export function createClockModule(container, { recordResult }) {
 
     if (isCorrect) {
       solved = true;
-      speech.playSuccess();
+      speech.playPraise();
       const trick = explain24hTrick(targetTime.hour, 'to-digital');
       feedbackClass = 'feedback-box is-success';
       feedbackHtml = `
@@ -866,7 +866,13 @@ export function createClockModule(container, { recordResult }) {
     container.innerHTML = `
       <section class="module-shell">
         <header class="module-header">
-          <h2>Relógio Analógico &amp; 24 Horas</h2>
+          <div class="module-header-row">
+            <h2>Relógio Analógico &amp; 24 Horas</h2>
+            <div class="module-header-btns">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-clock-inst">🔊 Ponteiros</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-clock-24h-inst">🔊 Ouvir truque do −12</button>
+            </div>
+          </div>
           <p>Aprenda a ler os ponteiros e converter facilmente para o <strong>relógio digital 24h</strong> usando o truque do <strong>+12 / −12</strong>!</p>
         </header>
 
@@ -985,13 +991,27 @@ export function createClockModule(container, { recordResult }) {
       btn.addEventListener('click', () => adjustGuessDigital(0, Number(btn.dataset.guessM)));
     });
 
+    container.querySelector('#btn-clock-inst')?.addEventListener('click', () => {
+      speech.speakUi('inst-clock', 'O ponteiro curto laranja mostra as horas. O ponteiro longo azul mostra os minutos.');
+    });
+
+    container.querySelector('#btn-clock-24h-inst')?.addEventListener('click', () => {
+      speech.speakUi('inst-clock-24h', 'Truque rápido do relógio de 24 horas: depois do meio-dia, faça menos 12 para achar o ponteiro, ou some mais 12 para passar para o relógio digital!');
+    });
+
     container.querySelector('#clock-speak')?.addEventListener('click', () => {
-      speech.speak(formatTimeInWords(currentHour, currentMinute, { is24h: use24h }));
+      speech.speakClock(currentHour, currentMinute, {
+        is24h: use24h,
+        fallbackText: formatTimeInWords(currentHour, currentMinute, { is24h: use24h })
+      });
     });
 
     container.querySelector('#clock-speak-target')?.addEventListener('click', () => {
       const is24 = mode === 'convert24' || use24h;
-      speech.speak(formatTimeInWords(targetTime.hour, targetTime.minute, { is24h: is24 }));
+      speech.speakClock(targetTime.hour, targetTime.minute, {
+        is24h: is24,
+        fallbackText: formatTimeInWords(targetTime.hour, targetTime.minute, { is24h: is24 })
+      });
     });
 
     container.querySelectorAll('.time-option').forEach((btn) => {

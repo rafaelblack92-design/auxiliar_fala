@@ -12,7 +12,7 @@ const SKILL_LABELS = {
   'digrafo-lh': 'Dígrafos LH e NH (piolho, folha, galinha...)',
   'ch-x': 'CH e X com som de CH (peixe, mochila, chuva...)',
   'sons-diversos': 'Pares de Sons (RR, P/B, F/V, T/D...)',
-  ortografia: 'Ortografia (RR, S/SS/Ç, M/N, QU/GU)',
+  ortografia: 'Ortografia (RR, S/SS/Ç, L/U, G/J, S/Z, M/N, H)',
   'trava-linguas': 'Trava-línguas (Articulação da Fala)',
   silabas: 'Separação de Sílabas (ô-ni-bus, pi-o-lho, sa-ú-de...)',
   ditado: 'Ditado & Escrita',
@@ -33,9 +33,11 @@ function defaultProgress() {
     stars: 0,
     streak: 0,
     bestStreak: 0,
-    voiceRate: 0.94,
+    voiceRate: 0.96,
     voiceUri: '',
-    syllableMode: 'voice',
+    syllableMode: 'rhythm',
+    useNeuralAudio: true,
+    praiseEnabled: true,
     skills: {
       'encontro-lr': { ok: 0, total: 0 },
       'digrafo-lh': { ok: 0, total: 0 },
@@ -85,6 +87,8 @@ class App {
     speech.setBaseRate(this.progress.voiceRate);
     speech.setPreferredVoice(this.progress.voiceUri);
     speech.setSyllableMode(this.progress.syllableMode);
+    speech.setUseNeuralAudio(this.progress.useNeuralAudio);
+    speech.setPraiseEnabled(this.progress.praiseEnabled);
 
     this.mainEl = document.getElementById('module-container');
     this.starsEl = document.getElementById('stat-stars');
@@ -163,12 +167,33 @@ class App {
     const rateInput = document.getElementById('voice-rate-select');
     const sylModeSelect = document.getElementById('syllable-mode-select');
 
+    const neuralToggle = document.getElementById('toggle-neural-audio');
+    const praiseToggle = document.getElementById('toggle-praise-audio');
+    const offlineStatus = document.getElementById('offline-audio-status');
+
+    if (neuralToggle) neuralToggle.checked = this.progress.useNeuralAudio !== false;
+    if (praiseToggle) praiseToggle.checked = this.progress.praiseEnabled !== false;
+
     if (rateInput) {
       const rateStr = String(this.progress.voiceRate);
       const hasOpt = [...rateInput.options].some((o) => o.value === rateStr);
-      rateInput.value = hasOpt ? rateStr : '0.94';
+      rateInput.value = hasOpt ? rateStr : '0.96';
     }
-    if (sylModeSelect) sylModeSelect.value = this.progress.syllableMode || 'voice';
+    if (sylModeSelect) {
+      sylModeSelect.value = this.progress.syllableMode === 'syllable-voice' ? 'syllable-voice' : 'rhythm';
+    }
+
+    if (offlineStatus) {
+      speech.countCachedAudio().then(({ cached, total }) => {
+        if (!total) {
+          offlineStatus.textContent = 'Áudios neurais ainda carregando...';
+        } else if (cached >= total) {
+          offlineStatus.textContent = `✅ Todos os ${total} áudios neurais estão salvos para funcionar 100% sem internet!`;
+        } else {
+          offlineStatus.textContent = `${cached} de ${total} áudios já salvos no aparelho (cada palavra ouvida também fica salva automaticamente).`;
+        }
+      });
+    }
 
     const ptVoices = speech.getPortugueseVoices();
     if (voiceSelect) {
@@ -193,14 +218,16 @@ class App {
     }
 
     if (voiceStatus) {
-      if (!speech.supported) {
+      if (speech.useNeuralAudio && speech.manifestReady) {
+        voiceStatus.textContent = `🎙️ Voz Neural Ativa: Francisca PT-BR (${speech.manifestCount} áudios gravados — igual em todos os aparelhos).`;
+      } else if (!speech.supported) {
         voiceStatus.textContent = 'Este navegador não possui síntese de voz. Os exercícios visuais e de impressão continuam funcionando normalmente.';
       } else if (speech.isLegacyRoboticVoice()) {
-        voiceStatus.textContent = `Voz atual: ${speech.selectedVoice.name} (voz básica do sistema). Dica: no Windows/Android, abrir no Microsoft Edge (voz Francisca Natural) ou Google Chrome (Google Português) deixa a fala muito mais natural!`;
+        voiceStatus.textContent = `Voz reserva ativa: ${speech.selectedVoice.name} (voz básica do sistema). Mantenha a "Voz neural gravada" ligada para qualidade máxima!`;
       } else if (speech.hasPortugueseVoice()) {
-        voiceStatus.textContent = `Voz em Português ativa: ${speech.selectedVoice.name}.`;
+        voiceStatus.textContent = `Voz reserva do navegador: ${speech.selectedVoice.name}.`;
       } else {
-        voiceStatus.textContent = 'Voz em português ainda carregando ou não encontrada neste aparelho. Verifique nas configurações de "Conversão de texto em voz" do tablet se Português (Brasil) está instalado.';
+        voiceStatus.textContent = 'Nenhuma voz reserva PT-BR detectada no navegador (os áudios neurais gravados continuam funcionando normalmente).';
       }
     }
 
@@ -248,12 +275,47 @@ class App {
       this.parentsDialog.returnValue = '';
     });
 
+    document.getElementById('toggle-neural-audio')?.addEventListener('change', (e) => {
+      this.progress.useNeuralAudio = e.target.checked;
+      speech.setUseNeuralAudio(this.progress.useNeuralAudio);
+      saveProgress(this.progress);
+      this.renderParentsStats();
+    });
+
+    document.getElementById('toggle-praise-audio')?.addEventListener('change', (e) => {
+      this.progress.praiseEnabled = e.target.checked;
+      speech.setPraiseEnabled(this.progress.praiseEnabled);
+      saveProgress(this.progress);
+    });
+
+    document.getElementById('btn-prefetch-audio')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const statusEl = document.getElementById('offline-audio-status');
+      btn.disabled = true;
+      btn.textContent = '⏳ Baixando áudios...';
+      try {
+        const res = await speech.prefetchAllAudio(({ done, total }) => {
+          if (statusEl) statusEl.textContent = `Baixando áudios offline: ${done} de ${total}...`;
+        });
+        if (statusEl) {
+          statusEl.textContent = res.errors
+            ? `Concluído com ${res.errors} avisos (${res.done - res.errors} de ${res.total} salvos offline).`
+            : `✅ Todos os ${res.total} áudios neurais foram salvos para usar 100% sem internet!`;
+        }
+        btn.textContent = '✅ Áudios salvos offline';
+      } catch (err) {
+        if (statusEl) statusEl.textContent = err.message || 'Não foi possível salvar os áudios agora.';
+        btn.disabled = false;
+        btn.textContent = '📥 Tentar baixar novamente';
+      }
+    });
+
     document.getElementById('voice-select')?.addEventListener('change', (e) => {
       this.progress.voiceUri = e.target.value;
       speech.setPreferredVoice(this.progress.voiceUri);
       saveProgress(this.progress);
       this.renderParentsStats();
-      speech.speak('Ônibus, placa, prato e simples.');
+      speech.speak('cachorro');
     });
 
     document.getElementById('voice-rate-select')?.addEventListener('change', (e) => {
@@ -261,7 +323,7 @@ class App {
       this.progress.voiceRate = val;
       speech.setBaseRate(val);
       saveProgress(this.progress);
-      speech.speak('Placa, prato, simples e ônibus.');
+      speech.speak('ônibus');
     });
 
     document.getElementById('syllable-mode-select')?.addEventListener('change', (e) => {
@@ -271,7 +333,7 @@ class App {
     });
 
     document.getElementById('btn-test-voice')?.addEventListener('click', () => {
-      speech.speak('Placa, prato, simples, coelho, peixe e ônibus.');
+      speech.speak('cachorro');
     });
 
     document.getElementById('btn-test-syllables')?.addEventListener('click', () => {
@@ -280,6 +342,10 @@ class App {
 
     document.getElementById('btn-test-piolho')?.addEventListener('click', () => {
       speech.speakSyllables(['pi', 'o', 'lho'], null, null, 'piolho');
+    });
+
+    document.getElementById('btn-test-clock')?.addEventListener('click', () => {
+      speech.speakClock(15, 30, { is24h: true, fallbackText: 'Quinze e trinta' });
     });
 
     const resetBtn = document.getElementById('btn-reset-progress');

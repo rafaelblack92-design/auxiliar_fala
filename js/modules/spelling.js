@@ -151,7 +151,7 @@ export function createSpellingModule(container, { recordResult }) {
       solved = true;
       recordResult('ditado', true);
       recordResult(getSkillKey(current.category), true);
-      speech.playSuccess();
+      speech.playPraise();
       lastFeedbackClass = 'feedback-box is-success';
       lastFeedbackHtml = accentOnlyDiff
         ? `<strong>Quase perfeito! Você acertou todas as letras!</strong> Só faltou o acento: <span class="feedback-word">${escapeHtml(current.word)}</span> (${escapeHtml(current.syllables.join(' · '))}).<p>${escapeHtml(current.rule)}</p>`
@@ -276,7 +276,10 @@ export function createSpellingModule(container, { recordResult }) {
     container.innerHTML = `
       <section class="module-shell">
         <header class="module-header">
-          <h2>Ditado & Escrita</h2>
+          <div class="module-header-row">
+            <h2>Ditado & Escrita</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-spell-inst">🔊 Ouvir instrução</button>
+          </div>
           <p>Ouça a palavra e monte ou escreva com calma. Se faltar alguma letra, eu te mostro exatamente qual foi!</p>
         </header>
 
@@ -330,6 +333,10 @@ export function createSpellingModule(container, { recordResult }) {
         queue = getPool();
         nextWord();
       });
+    });
+
+    container.querySelector('#btn-spell-inst')?.addEventListener('click', () => {
+      speech.speakUi('inst-spelling', 'Ouça a palavra com calma e monte ou escreva cada letra.');
     });
 
     container.querySelector('#spell-listen')?.addEventListener('click', () => speech.speak(current.word));

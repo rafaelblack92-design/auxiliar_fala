@@ -1,5 +1,5 @@
 import { WORDS } from '../data/words.js';
-import { speech } from '../speech.js';
+import { speech, findStressIndex } from '../speech.js';
 
 const VOWELS = new Set(['a', 'e', 'i', 'o', 'u', 'á', 'à', 'â', 'ã', 'é', 'ê', 'í', 'ó', 'ô', 'õ', 'ú']);
 const INSEPARABLE_DIGRAPHS = new Set(['lh', 'ch', 'nh', 'qu', 'gu']);
@@ -143,6 +143,9 @@ export function createSyllablesModule(container, { recordResult }) {
     if (filter === 'outros') {
       return shuffle(WORDS.filter((w) => ['r-forte', 'coda-r', 'som-s', 'm-n'].includes(w.category)));
     }
+    if (filter === 'ortografia-plus') {
+      return shuffle(WORDS.filter((w) => ['coda-l', 'g-j', 's-z', 'h-mudo'].includes(w.category)));
+    }
     if (filter === 'hiatos') return shuffle(WORDS.filter((w) => w.focus === 'hiato' || w.word === 'rainha'));
     if (filter === 'longas') return shuffle(WORDS.filter((w) => w.syllables.length >= 4));
     return shuffle(WORDS);
@@ -270,11 +273,12 @@ export function createSyllablesModule(container, { recordResult }) {
       })
       .join('');
 
+    const stressIdx = findStressIndex(current.syllables);
     const clapPills = solved
       ? current.syllables
           .map(
             (syl, i) => `
-          <span class="clap-pill ${activeClapIdx === i ? 'is-clapping' : ''}">
+          <span class="clap-pill ${i === stressIdx ? 'is-stressed' : ''} ${activeClapIdx === i ? 'is-clapping' : ''}" title="${i === stressIdx ? 'Sílaba mais forte (tônica)' : ''}">
             👏 ${escapeHtml(syl.toUpperCase())}
           </span>
         `
@@ -293,19 +297,23 @@ export function createSyllablesModule(container, { recordResult }) {
     container.innerHTML = `
       <section class="module-shell">
         <header class="module-header">
-          <h2>Corta-Sílabas</h2>
+          <div class="module-header-row">
+            <h2>Corta-Sílabas</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-syl-inst">🔊 Ouvir instrução</button>
+          </div>
           <p>Toque nos espacinhos <strong>entre as letras</strong> para separar a palavra no ritmo das palmas.</p>
         </header>
 
         <div class="chip-row" role="group" aria-label="Escolher grupo de palavras">
-          <button type="button" class="chip ${filter === 'featured' ? 'is-active' : ''}" data-filter="featured">⭐ Especiais (Ônibus, Simples...)</button>
+          <button type="button" class="chip ${filter === 'featured' ? 'is-active' : ''}" data-filter="featured">⭐ Especiais (Ônibus, Piolho...)</button>
           <button type="button" class="chip ${filter === 'encontro-l' ? 'is-active' : ''}" data-filter="encontro-l">Encontros com L</button>
           <button type="button" class="chip ${filter === 'encontro-r' ? 'is-active' : ''}" data-filter="encontro-r">Encontros com R</button>
           <button type="button" class="chip ${filter === 'digrafos' ? 'is-active' : ''}" data-filter="digrafos">LH, NH, CH, X, QU</button>
           <button type="button" class="chip ${filter === 'outros' ? 'is-active' : ''}" data-filter="outros">RR, R no fim, SS, M/N</button>
+          <button type="button" class="chip ${filter === 'ortografia-plus' ? 'is-active' : ''}" data-filter="ortografia-plus">L/U, G/J, S/Z e H</button>
           <button type="button" class="chip ${filter === 'hiatos' ? 'is-active' : ''}" data-filter="hiatos">Vogais separadas (sa-ú-de)</button>
           <button type="button" class="chip ${filter === 'longas' ? 'is-active' : ''}" data-filter="longas">Palavras longas</button>
-          <button type="button" class="chip ${filter === 'all' ? 'is-active' : ''}" data-filter="all">Todas</button>
+          <button type="button" class="chip ${filter === 'all' ? 'is-active' : ''}" data-filter="all">Todas (${WORDS.length})</button>
         </div>
 
         <div class="exercise-card">
@@ -360,6 +368,10 @@ export function createSyllablesModule(container, { recordResult }) {
         queue = getPool();
         nextWord();
       });
+    });
+
+    container.querySelector('#btn-syl-inst')?.addEventListener('click', () => {
+      speech.speakUi('inst-syllables', 'Toque nos espacinhos entre as letras para separar as sílabas no ritmo das palmas.');
     });
 
     container.querySelector('#syl-speak')?.addEventListener('click', () => speech.speak(current.word));
