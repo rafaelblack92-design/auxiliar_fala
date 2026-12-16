@@ -606,6 +606,50 @@
     border-radius: 6px;
   }
 
+  /* === TRAVA-LÍNGUAS === */
+  .twister-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-weight: 800;
+    font-size: 0.92rem;
+  }
+
+  .twister-text {
+    font-size: clamp(1.35rem, 3.6vw, 1.85rem);
+    font-weight: 800;
+    line-height: 1.55;
+    text-align: center;
+    color: #1E1B4B;
+    max-inline-size: 32ch;
+    padding: 0.65rem 0.9rem;
+    border-radius: var(--radius-md);
+    background: #FAFBFD;
+    border: 1px solid var(--border-soft);
+  }
+
+  .twister-word {
+    display: inline-block;
+    padding: 0.04em 0.16em;
+    border-radius: 8px;
+    transition: background-color 0.12s ease, transform 0.12s ease;
+  }
+
+  .twister-word.is-speaking {
+    background: var(--color-primary);
+    color: #FFFFFF;
+    transform: scale(1.06);
+  }
+
+  .twister-word.is-speaking .focus-mark {
+    background: #FDE047;
+    color: #1E1B4B;
+  }
+
   /* === FEEDBACK === */
   .feedback-box {
     inline-size: 100%;
@@ -933,6 +977,120 @@
     gap: 0.75rem;
     padding-block-end: 0.75rem;
     border-block-end: 1px solid var(--border-soft);
+  }
+
+  .clock-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1rem;
+  }
+
+  .period-switch {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+  }
+
+  .period-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: var(--radius-pill);
+    background: #EDE9FE;
+    color: #5B21B6;
+    font-weight: 800;
+    font-size: 0.9rem;
+    border: 1px solid #DDD6FE;
+  }
+
+  .period-badge.is-large {
+    font-size: 1rem;
+    padding: 0.38rem 0.95rem;
+  }
+
+  .trick-card {
+    inline-size: 100%;
+    max-inline-size: 460px;
+    background: #F5F3FF;
+    border: 1.5px solid #DDD6FE;
+    border-radius: var(--radius-md);
+    padding: 0.75rem 1rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.9rem;
+    color: #3B0764;
+  }
+
+  .trick-card.is-highlight {
+    background: #FEF3C7;
+    border-color: #FCD34D;
+    color: #78350F;
+    max-inline-size: 620px;
+  }
+
+  .trick-formula {
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    font-weight: 800;
+    background: rgb(255 255 255 / 0.85);
+    padding: 0.18rem 0.7rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgb(0 0 0 / 0.08);
+  }
+
+  .digital-editor-label {
+    font-weight: 800;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+  }
+
+  .digital-editor {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+  }
+
+  .digital-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .digital-box {
+    font-family: var(--font-mono);
+    font-size: 2.6rem;
+    font-weight: 800;
+    min-inline-size: 94px;
+    text-align: center;
+    padding: 0.35rem 0.65rem;
+    border-radius: var(--radius-md);
+    background: #0F172A;
+    color: #38BDF8;
+    letter-spacing: 0.04em;
+    box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.35);
+  }
+
+  .digital-colon {
+    font-family: var(--font-mono);
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #1E1B4B;
+    line-height: 1;
+  }
+
+  .quick-12-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
   }
 
   .clock-legend {
@@ -1320,10 +1478,20 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.4rem;
     padding: 0.5rem;
     border: 1px solid #E2E8F0;
     border-radius: 10px;
+  }
+
+  .sheet-clock-period {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #4C1D95;
+    background: #F5F3FF;
+    border: 1px solid #DDD6FE;
+    padding: 0.12rem 0.55rem;
+    border-radius: var(--radius-pill);
   }
 
   .sheet-clock-line {

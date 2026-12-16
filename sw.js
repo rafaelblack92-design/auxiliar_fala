@@ -1,4 +1,4 @@
-const CACHE_NAME = 'som-e-hora-v2';
+const CACHE_NAME = 'som-e-hora-v3';
 
 const APP_ASSETS = [
   './',

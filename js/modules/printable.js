@@ -1,5 +1,5 @@
 import { WORDS, FILL_CHALLENGES } from '../data/words.js';
-import { renderAnalogClockSvg, formatDigital, formatTimeInWords } from './clock.js';
+import { renderAnalogClockSvg, formatDigital, formatTimeInWords, getPeriodInfo } from './clock.js';
 
 function shuffle(arr) {
   const copy = [...arr];
@@ -20,36 +20,45 @@ function escapeHtml(str) {
   }[ch]));
 }
 
-function randomClockBatch(count, level) {
+function randomClockBatch(count, level, is24h = false) {
   const used = new Set();
   const list = [];
   let guard = 0;
-  while (list.length < count && guard < 100) {
+  while (list.length < count && guard < 120) {
     guard++;
-    const hour = Math.floor(Math.random() * 12) + 1;
+    let hour;
+    if (is24h) {
+      // Mistura 3 horários depois do meio-dia (13h-23h) e 1 de manhã/meia-noite para praticar +12/-12
+      hour = list.length < 3 ? (Math.floor(Math.random() * 11) + 13) : Math.floor(Math.random() * 12);
+    } else {
+      hour = Math.floor(Math.random() * 12) + 1;
+    }
     let minute = 0;
     if (level === 'easy') minute = Math.random() < 0.5 ? 0 : 30;
     else if (level === 'medium') minute = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
     else minute = Math.floor(Math.random() * 12) * 5;
 
-    const key = formatDigital(hour, minute);
+    const key = formatDigital(hour, minute, { is24h });
     if (!used.has(key)) {
       used.add(key);
       list.push({ hour, minute });
     }
   }
-  return list;
+  return shuffle(list);
 }
 
 export function createPrintableModule(container) {
   const config = {
     includeLR: true,
     includeChXLh: true,
+    includeMoreOrtho: true,
     includeSyllables: true,
     includeReadClocks: true,
     includeDrawClocks: true,
     showSyllableBoxes: true,
     showClockHints: true,
+    clockUse24h: true,
+    show24hRing: false,
     clockLevel: 'medium',
     includeAnswerKey: true
   };
@@ -58,19 +67,21 @@ export function createPrintableModule(container) {
 
   function generateSheetData() {
     const lrItems = shuffle(FILL_CHALLENGES.filter((c) => c.mode === 'lr')).slice(0, 8);
-    const chxItems = shuffle(FILL_CHALLENGES.filter((c) => c.mode === 'ch-x')).slice(0, 6);
-    const lhItems = shuffle(FILL_CHALLENGES.filter((c) => c.mode === 'lh')).slice(0, 4);
+    const chxItems = shuffle(FILL_CHALLENGES.filter((c) => c.mode === 'ch-x')).slice(0, 4);
+    const lhNhItems = shuffle(FILL_CHALLENGES.filter((c) => c.mode === 'lh' || c.mode === 'nh')).slice(0, 4);
+    const moreOrthoItems = shuffle(
+      FILL_CHALLENGES.filter((c) => ['rr', 'som-s', 'm-n', 'surdas'].includes(c.mode))
+    ).slice(0, 8);
 
-    // Garante variedade na separação silábica (incluindo palavras especiais como ônibus/simples)
-    const specialPool = WORDS.filter((w) => ['silabas', 'encontro-l', 'encontro-r', 'digrafo-lh', 'digrafo-ch', 'x-som-ch'].includes(w.category));
-    const syllablesItems = shuffle(specialPool).slice(0, 8);
+    const syllablesItems = shuffle(WORDS.filter((w) => w.syllables.length >= 2)).slice(0, 8);
 
-    const readClocks = randomClockBatch(4, config.clockLevel);
-    const drawClocks = randomClockBatch(4, config.clockLevel);
+    const readClocks = randomClockBatch(4, config.clockLevel, config.clockUse24h);
+    const drawClocks = randomClockBatch(4, config.clockLevel, config.clockUse24h);
 
     sheetData = {
       lrItems,
-      mixedDigraphs: shuffle([...chxItems, ...lhItems]),
+      mixedDigraphs: shuffle([...chxItems, ...lhNhItems]),
+      moreOrthoItems,
       syllablesItems,
       readClocks,
       drawClocks
@@ -116,7 +127,7 @@ export function createPrintableModule(container) {
       const num = sectionNum++;
       sections.push(`
         <section class="sheet-block">
-          <h3>${num}. Complete com LH, L, CH ou X:</h3>
+          <h3>${num}. Complete com LH, NH, CH ou X:</h3>
           <p class="sheet-tip">Lembrete: depois de ditongo (ei, ai), quase sempre usamos <strong>X</strong> (ex.: peixe, caixa).</p>
           <div class="sheet-grid-2">
             ${sheetData.mixedDigraphs
@@ -135,8 +146,37 @@ export function createPrintableModule(container) {
       `);
       answers.push(`
         <div class="answer-group">
-          <strong>${num}. LH / CH / X:</strong>
+          <strong>${num}. LH / NH / CH / X:</strong>
           ${sheetData.mixedDigraphs.map((it, i) => `${i + 1}) ${escapeHtml(it.word)}`).join(' · ')}
+        </div>
+      `);
+    }
+
+    if (config.includeMoreOrtho) {
+      const num = sectionNum++;
+      sections.push(`
+        <section class="sheet-block">
+          <h3>${num}. Desafio de Ortografia (R/RR, S/SS/Ç, M/N, P/B, F/V):</h3>
+          <p class="sheet-tip">Lembrete: antes de <strong>P</strong> e <strong>B</strong> usamos <strong>M</strong>; entre vogais, som forte de R usa <strong>RR</strong>.</p>
+          <div class="sheet-grid-2">
+            ${sheetData.moreOrthoItems
+              .map(
+                (item, idx) => `
+              <div class="sheet-item">
+                <span class="sheet-num">${idx + 1})</span>
+                <span class="sheet-word">${escapeHtml(item.before)}<span class="sheet-blank">____</span>${escapeHtml(item.after)}</span>
+                <span class="sheet-choices">(${item.options.map((o) => o.toUpperCase()).join(' / ')})</span>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        </section>
+      `);
+      answers.push(`
+        <div class="answer-group">
+          <strong>${num}. Ortografia Extra:</strong>
+          ${sheetData.moreOrthoItems.map((it, i) => `${i + 1}) ${escapeHtml(it.word)}`).join(' · ')}
         </div>
       `);
     }
@@ -146,7 +186,7 @@ export function createPrintableModule(container) {
       sections.push(`
         <section class="sheet-block">
           <h3>${num}. Separe as sílabas das palavras (bata palmas falando devagar!):</h3>
-          <p class="sheet-tip">Lembrete: LH, CH, NH e encontros como PL, PR, TR nunca se separam. RR e SS se separam.</p>
+          <p class="sheet-tip">Lembrete: LH, CH, NH, QU, GU e encontros (PL, PR, TR) nunca se separam. RR e SS se separam.</p>
           <div class="sheet-grid-2">
             ${sheetData.syllablesItems
               .map((w, idx) => {
@@ -175,56 +215,79 @@ export function createPrintableModule(container) {
 
     if (config.includeReadClocks) {
       const num = sectionNum++;
+      const is24 = config.clockUse24h;
       sections.push(`
         <section class="sheet-block">
-          <h3>${num}. Que horas os relógios estão marcando?</h3>
-          <p class="sheet-tip">Ponteiro curto (laranja) = Horas · Ponteiro longo (azul) = Minutos.</p>
+          <h3>${num}. Que horas os relógios estão marcando? ${is24 ? '(Escreva no formato 24 horas!)' : ''}</h3>
+          <p class="sheet-tip">${
+            is24
+              ? 'Truque rápido: depois do meio-dia (Tarde/Noite), some <strong>+12</strong> ao ponteiro curto! Ex.: ponteiro no 3 à tarde → 3 + 12 = 15h.'
+              : 'Ponteiro curto (laranja) = Horas · Ponteiro longo (azul) = Minutos.'
+          }</p>
           <div class="sheet-clocks-grid">
             ${sheetData.readClocks
-              .map(
-                (t) => `
-              <div class="sheet-clock-card">
-                ${renderAnalogClockSvg(t.hour, t.minute, { size: 138, showMinuteHints: config.showClockHints })}
-                <div class="sheet-clock-line">____ : ____</div>
-              </div>
-            `
-              )
+              .map((t) => {
+                const period = getPeriodInfo(t.hour);
+                return `
+                  <div class="sheet-clock-card">
+                    ${is24 ? `<span class="sheet-clock-period">${period.emoji} ${period.label}</span>` : ''}
+                    ${renderAnalogClockSvg(t.hour, t.minute, {
+                      size: 134,
+                      showMinuteHints: config.showClockHints,
+                      show24hHints: is24 && config.show24hRing
+                    })}
+                    <div class="sheet-clock-line">____ : ____</div>
+                  </div>
+                `;
+              })
               .join('')}
           </div>
         </section>
       `);
       answers.push(`
         <div class="answer-group">
-          <strong>${num}. Ler os relógios:</strong>
-          ${sheetData.readClocks.map((t, i) => `${i + 1}) ${formatDigital(t.hour, t.minute)} (${formatTimeInWords(t.hour, t.minute)})`).join(' · ')}
+          <strong>${num}. Ler os relógios${is24 ? ' (24h)' : ''}:</strong>
+          ${sheetData.readClocks.map((t, i) => `${i + 1}) ${formatDigital(t.hour, t.minute, { is24h: is24 })} (${formatTimeInWords(t.hour, t.minute, { is24h: is24 })})`).join(' · ')}
         </div>
       `);
     }
 
     if (config.includeDrawClocks) {
       const num = sectionNum++;
+      const is24 = config.clockUse24h;
       sections.push(`
         <section class="sheet-block">
-          <h3>${num}. Desenhe os ponteiros nos relógios abaixo:</h3>
-          <p class="sheet-tip">Faça o ponteiro das <strong>horas bem curtinho</strong> e o dos <strong>minutos bem comprido</strong>!</p>
+          <h3>${num}. Desenhe os ponteiros nos relógios abaixo${is24 ? ' (Horários 24h)' : ''}:</h3>
+          <p class="sheet-tip">${
+            is24
+              ? 'Truque rápido: passou de 12h? Faça <strong>−12</strong> de cabeça! Ex.: 17h → 17 − 12 = <strong>5</strong> (ponteiro curto no 5).'
+              : 'Faça o ponteiro das <strong>horas bem curtinho</strong> e o dos <strong>minutos bem comprido</strong>!'
+          }</p>
           <div class="sheet-clocks-grid">
             ${sheetData.drawClocks
-              .map(
-                (t) => `
-              <div class="sheet-clock-card">
-                ${renderAnalogClockSvg(t.hour, t.minute, { size: 138, showMinuteHints: config.showClockHints, blank: true })}
-                <div class="sheet-clock-target">${formatDigital(t.hour, t.minute)}</div>
-              </div>
-            `
-              )
+              .map((t) => {
+                const period = getPeriodInfo(t.hour);
+                return `
+                  <div class="sheet-clock-card">
+                    ${is24 ? `<span class="sheet-clock-period">${period.emoji} ${period.label}</span>` : ''}
+                    ${renderAnalogClockSvg(t.hour, t.minute, {
+                      size: 134,
+                      showMinuteHints: config.showClockHints,
+                      show24hHints: is24 && config.show24hRing,
+                      blank: true
+                    })}
+                    <div class="sheet-clock-target">${formatDigital(t.hour, t.minute, { is24h: is24 })}</div>
+                  </div>
+                `;
+              })
               .join('')}
           </div>
         </section>
       `);
       answers.push(`
         <div class="answer-group">
-          <strong>${num}. Desenhar ponteiros:</strong>
-          ${sheetData.drawClocks.map((t, i) => `${i + 1}) ${formatDigital(t.hour, t.minute)} — ${formatTimeInWords(t.hour, t.minute)}`).join(' · ')}
+          <strong>${num}. Desenhar ponteiros${is24 ? ' (24h)' : ''}:</strong>
+          ${sheetData.drawClocks.map((t, i) => `${i + 1}) ${formatDigital(t.hour, t.minute, { is24h: is24 })} — ${formatTimeInWords(t.hour, t.minute, { is24h: is24 })}`).join(' · ')}
         </div>
       `);
     }
@@ -281,7 +344,11 @@ export function createPrintableModule(container) {
               </label>
               <label class="check-card">
                 <input type="checkbox" data-cfg="includeChXLh" ${config.includeChXLh ? 'checked' : ''}>
-                <span>LH, CH ou X?</span>
+                <span>LH, NH, CH ou X?</span>
+              </label>
+              <label class="check-card">
+                <input type="checkbox" data-cfg="includeMoreOrtho" ${config.includeMoreOrtho ? 'checked' : ''}>
+                <span>R/RR, S/SS/Ç, M/N, P/B</span>
               </label>
               <label class="check-card">
                 <input type="checkbox" data-cfg="includeSyllables" ${config.includeSyllables ? 'checked' : ''}>
@@ -304,9 +371,19 @@ export function createPrintableModule(container) {
               <span>Caixinhas-guia nas sílabas</span>
             </label>
             <label class="toggle-inline">
-              <input type="checkbox" data-cfg="showClockHints" ${config.showClockHints ? 'checked' : ''}>
-              <span>Números de minutos (05, 10...) no relógio</span>
+              <input type="checkbox" data-cfg="clockUse24h" ${config.clockUse24h ? 'checked' : ''}>
+              <span>Relógios em 24 horas (+12 / −12)</span>
             </label>
+            <label class="toggle-inline">
+              <input type="checkbox" data-cfg="showClockHints" ${config.showClockHints ? 'checked' : ''}>
+              <span>Minutos (05, 10...) no relógio</span>
+            </label>
+            ${config.clockUse24h ? `
+              <label class="toggle-inline">
+                <input type="checkbox" data-cfg="show24hRing" ${config.show24hRing ? 'checked' : ''}>
+                <span>Ajuda 13h–23h dentro do relógio</span>
+              </label>
+            ` : ''}
             <label class="toggle-inline">
               <input type="checkbox" data-cfg="includeAnswerKey" ${config.includeAnswerKey ? 'checked' : ''}>
               <span>Incluir página de gabarito</span>
@@ -339,7 +416,9 @@ export function createPrintableModule(container) {
   function bindEvents() {
     container.querySelectorAll('[data-cfg]').forEach((input) => {
       input.addEventListener('change', (e) => {
-        config[e.target.dataset.cfg] = e.target.checked;
+        const key = e.target.dataset.cfg;
+        config[key] = e.target.checked;
+        if (key === 'clockUse24h') generateSheetData();
         render();
       });
     });

@@ -1,4 +1,4 @@
-import { MINIMAL_PAIRS, FILL_CHALLENGES } from '../data/words.js';
+import { MINIMAL_PAIRS, FILL_CHALLENGES, TONGUE_TWISTERS } from '../data/words.js';
 import { speech } from '../speech.js';
 
 function shuffle(arr) {
@@ -30,23 +30,62 @@ function highlightPart(word, part) {
   );
 }
 
+/** Destaca no texto do trava-língua os grupos de letras treinados. */
+function highlightTwister(text, focus) {
+  const safe = escapeHtml(text);
+  const groups = [...focus].sort((a, b) => b.length - a.length).map((g) => g.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (!groups.length) return safe;
+  const re = new RegExp(`(${groups.join('|')})`, 'gi');
+  return safe.replace(re, '<mark class="focus-mark">$1</mark>');
+}
+
+const PAIR_FILTERS = [
+  { id: 'all', label: 'Todos os pares' },
+  { id: 'lr', label: 'Com L e R (prato / pato)' },
+  { id: 'lh', label: 'LH e NH (bolha / bola)' },
+  { id: 'rr', label: 'R fraco / RR (caro / carro)' },
+  { id: 'surdas', label: 'P/B, F/V, T/D (faca / vaca)' }
+];
+
+const MORE_FILL_FILTERS = [
+  { id: 'rr', label: 'R ou RR' },
+  { id: 'som-s', label: 'S, SS, C ou Ç' },
+  { id: 'm-n', label: 'M ou N' },
+  { id: 'nh', label: 'NH ou LH' },
+  { id: 'surdas', label: 'P/B, T/D, F/V, C/G' }
+];
+
+const FILL_PROMPTS = {
+  'fill-lr': 'Escute bem o som para não deixar nenhuma letra sumir. Qual grupo completa a palavra?',
+  'fill-chx': 'As letras CH e X podem ter o mesmo som! Qual delas completa esta palavra?',
+  rr: 'O R desta palavra é forte ou fraquinho? Escolha R ou RR.',
+  'som-s': 'O som é de S, mas qual letra usamos aqui?',
+  'm-n': 'Antes de P e B usamos M. Qual letra completa a palavra?',
+  nh: 'Escute: é o som de NH, de LH ou só N/L?',
+  surdas: 'Ponha a mão no pescoço e fale devagar: vibra ou não vibra?'
+};
+
 export function createSoundsModule(container, { recordResult }) {
-  let subMode = 'pairs'; // 'pairs' | 'fill-lr' | 'fill-chx'
-  let pairFilter = 'all'; // 'all' | 'lr' | 'lh'
+  let subMode = 'pairs'; // 'pairs' | 'fill-lr' | 'fill-chx' | 'fill-more' | 'tongue'
+  let pairFilter = 'all';
+  let moreFilter = 'rr';
   let queue = [];
   let current = null;
   let answered = false;
+  let activeWordIdx = -1;
 
   function buildQueue() {
     if (subMode === 'pairs') {
-      const pool = pairFilter === 'all'
-        ? MINIMAL_PAIRS
-        : MINIMAL_PAIRS.filter((p) => p.group === pairFilter);
+      const pool = pairFilter === 'all' ? MINIMAL_PAIRS : MINIMAL_PAIRS.filter((p) => p.group === pairFilter);
       queue = shuffle(pool);
     } else if (subMode === 'fill-lr') {
       queue = shuffle(FILL_CHALLENGES.filter((c) => c.mode === 'lr' || c.mode === 'lh'));
-    } else {
+    } else if (subMode === 'fill-chx') {
       queue = shuffle(FILL_CHALLENGES.filter((c) => c.mode === 'ch-x'));
+    } else if (subMode === 'fill-more') {
+      queue = shuffle(FILL_CHALLENGES.filter((c) => c.mode === moreFilter));
+    } else {
+      queue = shuffle(TONGUE_TWISTERS);
     }
   }
 
@@ -54,32 +93,83 @@ export function createSoundsModule(container, { recordResult }) {
     if (!queue.length) buildQueue();
     const raw = queue.pop();
     answered = false;
+    activeWordIdx = -1;
 
     if (subMode === 'pairs') {
       const targetIsA = Math.random() < 0.5;
       const target = targetIsA ? raw.a : raw.b;
       const options = Math.random() < 0.5 ? [raw.a, raw.b] : [raw.b, raw.a];
       current = { type: 'pair', raw, target, options };
+    } else if (subMode === 'tongue') {
+      current = { type: 'tongue', item: raw };
     } else {
       current = { type: 'fill', item: raw, options: shuffle(raw.options) };
     }
-
     render();
-    // Fala automaticamente de forma suave apenas se o usuário já interagiu antes
-    // (evita autoplay na primeira abertura da página - WCAG 1.4.2)
   }
 
   function speakCurrent(slow = false) {
     if (!current) return;
-    const text = current.type === 'pair' ? current.target.word : current.item.word;
-    speech.speak(text, { slow });
+    if (current.type === 'pair') speech.speak(current.target.word, { slow });
+    else if (current.type === 'fill') speech.speak(current.item.word, { slow });
+    else speech.speak(current.item.text, { slow });
+  }
+
+  /** Fala o trava-língua palavra por palavra, destacando cada uma. */
+  function speakTwisterWordByWord() {
+    if (current?.type !== 'tongue') return;
+    const words = current.item.text.split(/\s+/);
+    let idx = 0;
+    const token = Symbol('twister');
+    current.token = token;
+
+    const step = () => {
+      if (current?.token !== token) return;
+      if (idx >= words.length) {
+        activeWordIdx = -1;
+        updateTwisterHighlight();
+        return;
+      }
+      activeWordIdx = idx;
+      updateTwisterHighlight();
+      const clean = words[idx].replace(/[.,!?;:]/g, '');
+      idx += 1;
+      speech.speak(clean, { slow: true, onEnd: () => setTimeout(step, 180) });
+    };
+    step();
+  }
+
+  function updateTwisterHighlight() {
+    container.querySelectorAll('.twister-word').forEach((el, i) => {
+      el.classList.toggle('is-speaking', i === activeWordIdx);
+    });
+  }
+
+  function skillForPairGroup(group) {
+    if (group === 'lr') return 'encontro-lr';
+    if (group === 'lh') return 'digrafo-lh';
+    return 'sons-diversos';
+  }
+
+  function skillForFillMode(mode) {
+    if (mode === 'ch-x') return 'ch-x';
+    if (mode === 'lh') return 'digrafo-lh';
+    if (mode === 'lr') return 'encontro-lr';
+    return 'ortografia';
+  }
+
+  function showNextButton() {
+    const nextBtn = container.querySelector('#sounds-next');
+    if (nextBtn) {
+      nextBtn.hidden = false;
+      nextBtn.focus();
+    }
   }
 
   function handlePairAnswer(chosenWord) {
     if (answered || !current) return;
     const isCorrect = chosenWord === current.target.word;
-    const skillKey = current.raw.group === 'lh' ? 'digrafo-lh' : 'encontro-lr';
-    recordResult(skillKey, isCorrect);
+    recordResult(skillForPairGroup(current.raw.group), isCorrect);
 
     const feedbackEl = container.querySelector('#sounds-feedback');
     const buttons = container.querySelectorAll('.pair-option');
@@ -101,11 +191,7 @@ export function createSoundsModule(container, { recordResult }) {
         <span class="feedback-word">${highlightPart(current.target.word, current.target.highlight)}</span>.
         <p>${escapeHtml(current.raw.tip)}</p>
       `;
-      const nextBtn = container.querySelector('#sounds-next');
-      if (nextBtn) {
-        nextBtn.hidden = false;
-        nextBtn.focus();
-      }
+      showNextButton();
     } else {
       speech.playGentleHint();
       const clickedBtn = container.querySelector(`.pair-option[data-word="${CSS.escape(chosenWord)}"]`);
@@ -123,8 +209,7 @@ export function createSoundsModule(container, { recordResult }) {
     if (answered || !current) return;
     const { item } = current;
     const isCorrect = chosen === item.answer;
-    const skillKey = item.mode === 'ch-x' ? 'ch-x' : item.mode === 'lh' ? 'digrafo-lh' : 'encontro-lr';
-    recordResult(skillKey, isCorrect);
+    recordResult(skillForFillMode(item.mode), isCorrect);
 
     const feedbackEl = container.querySelector('#sounds-feedback');
     const slotEl = container.querySelector('#fill-slot');
@@ -147,11 +232,7 @@ export function createSoundsModule(container, { recordResult }) {
         <span class="feedback-word">${escapeHtml(item.before)}<mark class="focus-mark">${escapeHtml(item.answer)}</mark>${escapeHtml(item.after)}</span>.
         <p>${escapeHtml(item.rule)}</p>
       `;
-      const nextBtn = container.querySelector('#sounds-next');
-      if (nextBtn) {
-        nextBtn.hidden = false;
-        nextBtn.focus();
-      }
+      showNextButton();
     } else {
       speech.playGentleHint();
       const btn = container.querySelector(`.choice-pill[data-choice="${CSS.escape(chosen)}"]`);
@@ -165,43 +246,43 @@ export function createSoundsModule(container, { recordResult }) {
     }
   }
 
+  function renderChips(list, active, attr) {
+    return list
+      .map((f) => `<button type="button" class="chip ${active === f.id ? 'is-active' : ''}" ${attr}="${f.id}">${escapeHtml(f.label)}</button>`)
+      .join('');
+  }
+
   function render() {
+    const tabs = [
+      { id: 'pairs', label: '🎧 Qual palavra ouviu?' },
+      { id: 'fill-lr', label: '🔎 Complete (L, R e LH)' },
+      { id: 'fill-chx', label: '⚡ CH ou X?' },
+      { id: 'fill-more', label: '🧩 Mais desafios' },
+      { id: 'tongue', label: '👅 Trava-línguas' }
+    ];
+
     const modeTabs = `
       <div class="submode-bar" role="tablist" aria-label="Modos do Radar de Sons">
-        <button type="button" role="tab" class="submode-btn ${subMode === 'pairs' ? 'is-active' : ''}" aria-selected="${subMode === 'pairs'}" data-submode="pairs">
-          🎧 Qual palavra ouviu?
-        </button>
-        <button type="button" role="tab" class="submode-btn ${subMode === 'fill-lr' ? 'is-active' : ''}" aria-selected="${subMode === 'fill-lr'}" data-submode="fill-lr">
-          🔎 Complete (L, R e LH)
-        </button>
-        <button type="button" role="tab" class="submode-btn ${subMode === 'fill-chx' ? 'is-active' : ''}" aria-selected="${subMode === 'fill-chx'}" data-submode="fill-chx">
-          ⚡ Desafio CH ou X?
-        </button>
+        ${tabs
+          .map(
+            (t) => `<button type="button" role="tab" class="submode-btn ${subMode === t.id ? 'is-active' : ''}" aria-selected="${subMode === t.id}" data-submode="${t.id}">${t.label}</button>`
+          )
+          .join('')}
       </div>
     `;
 
     let bodyHtml = '';
 
-    if (subMode === 'pairs' && current?.type === 'pair') {
-      const filterBar = `
-        <div class="chip-row" role="group" aria-label="Filtrar tipo de som">
-          <button type="button" class="chip ${pairFilter === 'all' ? 'is-active' : ''}" data-filter="all">Todos os pares</button>
-          <button type="button" class="chip ${pairFilter === 'lr' ? 'is-active' : ''}" data-filter="lr">Encontros com L e R</button>
-          <button type="button" class="chip ${pairFilter === 'lh' ? 'is-active' : ''}" data-filter="lh">LH vs L</button>
-        </div>
-      `;
-
+    if (current?.type === 'pair') {
       bodyHtml = `
-        ${filterBar}
+        <div class="chip-row" role="group" aria-label="Filtrar tipo de som">
+          ${renderChips(PAIR_FILTERS, pairFilter, 'data-filter')}
+        </div>
         <div class="exercise-card">
           <p class="exercise-prompt">Toque no botão de áudio, escute com atenção e escolha a palavra falada:</p>
           <div class="audio-controls">
-            <button type="button" class="btn btn-primary btn-lg" id="btn-speak-normal">
-              🔊 Ouvir palavra
-            </button>
-            <button type="button" class="btn btn-secondary" id="btn-speak-slow">
-              🐢 Ouvir bem devagar
-            </button>
+            <button type="button" class="btn btn-primary btn-lg" id="btn-speak-normal">🔊 Ouvir palavra</button>
+            <button type="button" class="btn btn-secondary" id="btn-speak-slow">🐢 Ouvir bem devagar</button>
           </div>
           <div class="pair-grid">
             ${current.options
@@ -210,8 +291,7 @@ export function createSoundsModule(container, { recordResult }) {
               <button type="button" class="pair-option" data-word="${escapeHtml(opt.word)}">
                 <span class="pair-emoji" aria-hidden="true">${opt.emoji}</span>
                 <span class="pair-word">${escapeHtml(opt.word)}</span>
-              </button>
-            `
+              </button>`
               )
               .join('')}
           </div>
@@ -223,14 +303,16 @@ export function createSoundsModule(container, { recordResult }) {
       `;
     } else if (current?.type === 'fill') {
       const { item } = current;
-      const titlePrompt =
-        subMode === 'fill-chx'
-          ? 'As letras CH e X podem ter o mesmo som! Qual delas completa esta palavra?'
-          : 'Escute bem o som para não deixar nenhuma letra sumir. Qual grupo completa a palavra?';
+      const promptKey = subMode === 'fill-more' ? moreFilter : subMode;
+      const moreChips =
+        subMode === 'fill-more'
+          ? `<div class="chip-row" role="group" aria-label="Escolher desafio">${renderChips(MORE_FILL_FILTERS, moreFilter, 'data-more')}</div>`
+          : '';
 
       bodyHtml = `
+        ${moreChips}
         <div class="exercise-card">
-          <p class="exercise-prompt">${titlePrompt}</p>
+          <p class="exercise-prompt">${escapeHtml(FILL_PROMPTS[promptKey] || FILL_PROMPTS['fill-lr'])}</p>
           <div class="word-visual-badge" aria-hidden="true">${item.emoji}</div>
           <div class="fill-word-display" aria-label="Palavra com lacuna">
             <span>${escapeHtml(item.before)}</span><span class="fill-slot" id="fill-slot">?</span><span>${escapeHtml(item.after)}</span>
@@ -241,13 +323,7 @@ export function createSoundsModule(container, { recordResult }) {
           </div>
           <div class="choice-row">
             ${current.options
-              .map(
-                (opt) => `
-              <button type="button" class="choice-pill" data-choice="${escapeHtml(opt)}">
-                ${escapeHtml(opt.toUpperCase())}
-              </button>
-            `
-              )
+              .map((opt) => `<button type="button" class="choice-pill" data-choice="${escapeHtml(opt)}">${escapeHtml(opt.toUpperCase())}</button>`)
               .join('')}
           </div>
           <div id="sounds-feedback" class="feedback-box" role="status" aria-live="polite"></div>
@@ -256,13 +332,37 @@ export function createSoundsModule(container, { recordResult }) {
           </div>
         </div>
       `;
+    } else if (current?.type === 'tongue') {
+      const { item } = current;
+      const wordsHtml = item.text
+        .split(/\s+/)
+        .map((w) => `<span class="twister-word">${highlightTwister(w, item.focus)}</span>`)
+        .join(' ');
+
+      bodyHtml = `
+        <div class="exercise-card">
+          <span class="twister-badge">${item.emoji} Treino de ${escapeHtml(item.skill)}</span>
+          <p class="twister-text">${wordsHtml}</p>
+          <p class="exercise-prompt">Ouça primeiro, depois repita bem devagar. Quando conseguir, tente cada vez mais rápido!</p>
+          <div class="audio-controls">
+            <button type="button" class="btn btn-secondary" id="btn-speak-slow">🐢 Ouvir devagar</button>
+            <button type="button" class="btn btn-ghost" id="btn-word-by-word">👆 Palavra por palavra</button>
+            <button type="button" class="btn btn-primary" id="btn-speak-normal">🔊 Ouvir normal</button>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-accent btn-lg" id="btn-twister-done">⭐ Consegui falar!</button>
+            <button type="button" class="btn btn-ghost" id="sounds-next">Outro trava-língua →</button>
+          </div>
+          <div id="sounds-feedback" class="feedback-box" role="status" aria-live="polite"></div>
+        </div>
+      `;
     }
 
     container.innerHTML = `
       <section class="module-shell">
         <header class="module-header">
           <h2>Radar de Sons</h2>
-          <p>Treine o ouvido para diferenciar encontros com <strong>L</strong>, <strong>R</strong>, <strong>LH</strong>, <strong>CH</strong> e <strong>X</strong>.</p>
+          <p>Treine o ouvido e a fala: <strong>L</strong>, <strong>R</strong>, <strong>RR</strong>, <strong>LH</strong>, <strong>NH</strong>, <strong>CH</strong>, <strong>X</strong>, <strong>S/SS/Ç</strong>, <strong>P/B</strong>, <strong>F/V</strong> e muito mais.</p>
         </header>
         ${modeTabs}
         ${bodyHtml}
@@ -291,8 +391,18 @@ export function createSoundsModule(container, { recordResult }) {
       });
     });
 
+    container.querySelectorAll('[data-more]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        speech.stop();
+        moreFilter = btn.dataset.more;
+        buildQueue();
+        nextQuestion();
+      });
+    });
+
     container.querySelector('#btn-speak-normal')?.addEventListener('click', () => speakCurrent(false));
     container.querySelector('#btn-speak-slow')?.addEventListener('click', () => speakCurrent(true));
+    container.querySelector('#btn-word-by-word')?.addEventListener('click', speakTwisterWordByWord);
 
     container.querySelectorAll('.pair-option').forEach((btn) => {
       btn.addEventListener('click', () => handlePairAnswer(btn.dataset.word));
@@ -302,9 +412,21 @@ export function createSoundsModule(container, { recordResult }) {
       btn.addEventListener('click', () => handleFillAnswer(btn.dataset.choice));
     });
 
+    container.querySelector('#btn-twister-done')?.addEventListener('click', (e) => {
+      if (answered) return;
+      answered = true;
+      recordResult('trava-linguas', true);
+      speech.playSuccess();
+      e.currentTarget.disabled = true;
+      const fb = container.querySelector('#sounds-feedback');
+      fb.className = 'feedback-box is-success';
+      fb.innerHTML = '<strong>Parabéns!</strong> Agora tente falar mais uma vez, um pouquinho mais rápido. 🚀';
+    });
+
     container.querySelector('#sounds-next')?.addEventListener('click', () => {
+      speech.stop();
       nextQuestion();
-      setTimeout(() => speakCurrent(false), 180);
+      if (subMode !== 'tongue') setTimeout(() => speakCurrent(false), 180);
     });
   }
 
@@ -313,6 +435,7 @@ export function createSoundsModule(container, { recordResult }) {
 
   return {
     destroy() {
+      if (current) current.token = null;
       speech.stop();
     }
   };

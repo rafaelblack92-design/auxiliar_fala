@@ -1,179 +1,148 @@
 /**
  * Motor de Áudio e Síntese de Voz (PT-BR) + Efeitos Sonoros via Web Audio API.
- * - Ranking inteligente de vozes PT-BR priorizando vozes Neurais/Naturais e Google
- *   antes de vozes SAPI5 legadas (como Microsoft Maria/Daniel).
- * - Mapeamento fonético completo de sílabas para impedir que o TTS leia sílabas
- *   isoladas como siglas/abreviações (ex.: "ni" virando "N-I", "com" virando ".com",
- *   "ba"/"es"/"pa" virando siglas de estados ou "bus" saindo em inglês).
- * - Encadeamento natural via onend (sem cortes bruscos com cancel()).
- * - Pitch neutro (1.0) e velocidade "devagar" calibrada para não distorcer a voz.
+ *
+ * Pronúncia de sílabas isoladas (v3):
+ *  - Nenhum narrador consegue ler sozinha uma sílaba que começa com LH ou NH
+ *    (em português nenhuma palavra começa assim), então ele SOLETRA as letras
+ *    ("lho" -> "L-H-Ó"). Por isso reescrevemos o som:
+ *      LH -> "li" + vogal  (lho -> "liu", lha -> "lia")
+ *      NH -> "ni" + vogal  (nho -> "niu", nha -> "nia")
+ *      CH -> "x"           (cho -> "xu", cha -> "xa")
+ *      Ç  -> "s"           (ça -> "sa")
+ *  - Só a SÍLABA TÔNICA (a mais forte da palavra) recebe acento.
+ *    As fracas ficam como se fala no Brasil: final "o" soa "u" e final "e" soa "i"
+ *    (pi-ô-liu, bi-xu, lan-xi, sim-plis).
+ *  - Vogal tônica aberta (é/ó) ou fechada (ê/ô) vem da lista OPEN_STRESS_WORDS.
+ *  - Qualquer palavra pode ter um campo "speak" no banco de dados com a
+ *    pronúncia exata de cada sílaba, que tem prioridade sobre as regras.
  */
 
-const SYLLABLE_PHONETIC_MAP = {
-  // Vogais isoladas
-  a: 'á',
-  e: 'ê',
-  i: 'í',
-  o: 'ô',
-  u: 'ú',
-  ô: 'ô',
-  ár: 'ár',
-  mú: 'mú',
-  xí: 'xí',
-  péu: 'péu',
-  gão: 'gão',
+const VOWELS = 'aeiouáéíóúâêôãõ';
+const STRONG_ACCENT_RE = /[áéíóúâêô]/;
+const TILDE_RE = /[ãõ]/;
+const ANY_ACCENT_RE = /[áéíóúâêôãõ]/;
 
-  // Sílabas CV / CVC / VC (acentuadas para nunca virarem sigla nem inglês!)
-  an: 'ãn',
-  ba: 'bá',
-  bai: 'bái',
-  be: 'bê',
-  bi: 'bí',
-  bo: 'bô',
-  bor: 'bôr',
-  bus: 'bús',
-  ca: 'cá',
-  cai: 'cái',
-  ce: 'cê',
-  ci: 'cí',
-  co: 'cô',
-  com: 'côm',
-  da: 'dá',
-  de: 'dê',
-  dei: 'dêi',
-  do: 'dô',
-  dor: 'dôr',
-  du: 'dú',
-  en: 'êm',
-  es: 'ês',
-  fai: 'fái',
-  fan: 'fãn',
-  fe: 'fê',
-  fo: 'fô',
-  gar: 'gár',
-  ge: 'gê',
-  go: 'gô',
-  ja: 'já',
-  jo: 'jô',
-  la: 'lá',
-  lan: 'lãn',
-  le: 'lê',
-  li: 'lí',
-  lo: 'lô',
-  ma: 'má',
-  mal: 'mál',
-  me: 'mê',
-  mei: 'mêi',
-  mi: 'mí',
-  mo: 'mô',
-  na: 'ná',
-  ne: 'nê',
-  ni: 'ní',
-  pa: 'pá',
-  pas: 'pás',
-  pe: 'pê',
-  pei: 'pêi',
-  pu: 'pú',
-  qua: 'quá',
-  ra: 'rá',
-  re: 'rê',
-  res: 'rês',
-  ri: 'rí',
-  ro: 'rô',
-  ru: 'rú',
-  sa: 'sá',
-  sal: 'sál',
-  sen: 'sêm',
-  si: 'sí',
-  sim: 'sím',
-  ta: 'tá',
-  te: 'tê',
-  ti: 'tí',
-  to: 'tô',
-  va: 'vá',
-  ve: 'vê',
-  vi: 'ví',
-  vo: 'vô',
-  xa: 'xá',
-  xar: 'xár',
-  xe: 'xê',
-  xer: 'xêr',
-  xi: 'xí',
-  xo: 'xô',
-  xu: 'xú',
-  ze: 'zê',
-  ça: 'çá',
-  ço: 'çô',
+const CLOSED_ACCENT = { a: 'á', e: 'ê', i: 'í', o: 'ô', u: 'ú' };
+const OPEN_ACCENT = { a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú' };
+const NASAL_ACCENT = { a: 'â', e: 'ê', i: 'í', o: 'ô', u: 'ú' };
 
-  // Encontros consonantais com L e R
-  ble: 'blê',
-  bli: 'blí',
-  blo: 'blô',
-  blu: 'blú',
-  bra: 'brá',
-  bri: 'brí',
-  bru: 'brú',
-  cla: 'clá',
-  cle: 'clê',
-  cli: 'clí',
-  clu: 'clú',
-  cra: 'crá',
-  cri: 'crí',
-  dra: 'drá',
-  drez: 'drês',
-  dro: 'drô',
-  flau: 'fláu',
-  fle: 'flê',
-  flo: 'flô',
-  fri: 'frí',
-  fru: 'frú',
-  glo: 'glô',
-  gran: 'grãn',
-  gre: 'grê',
-  pla: 'plá',
-  plan: 'plãn',
-  ple: 'plê',
-  ples: 'plês',
-  pra: 'prá',
-  pre: 'prê',
-  prin: 'prím',
-  pro: 'prô',
-  tle: 'tlê',
-  tre: 'trê',
-  tri: 'trí',
-  tro: 'trô',
-  vra: 'vrá',
-  vro: 'vrô',
+/** Palavras cuja vogal tônica (sem acento escrito) é ABERTA: é / ó. */
+export const OPEN_STRESS_WORDS = new Set([
+  'floresta', 'bicicleta', 'atleta', 'bloco', 'flecha', 'completo', 'alegre',
+  'troca', 'chinelo', 'escola', 'janela', 'filhote', 'colher', 'minhoca',
+  'chiclete', 'biblioteca', 'prego', 'cobra', 'prova', 'terra', 'ferro', 'serra',
+  'rosa', 'carroça', 'porta', 'corda', 'martelo', 'perna', 'cebola', 'leque',
+  'poeta', 'pipoca', 'boneca', 'bola', 'velha', 'festa', 'perto', 'roda', 'nota',
+  'sola', 'gola', 'cola', 'moda', 'bota', 'pedra', 'tela', 'vela'
+]);
 
-  // Dígrafos CH, LH, NH
-  cha: 'chá',
-  char: 'chár',
-  che: 'chê',
-  chi: 'chí',
-  cho: 'chô',
-  chor: 'chôr',
-  chu: 'chú',
-  lha: 'lhá',
-  lhe: 'lhê',
-  lho: 'lhô',
-  nha: 'nhá',
-  nho: 'nhô'
+/** Índice da sílaba tônica pelas regras de acentuação do português. */
+export function findStressIndex(syllables) {
+  const n = syllables.length;
+  if (n <= 1) return 0;
+  const lower = syllables.map((s) => s.toLowerCase());
+
+  let idx = lower.findIndex((s) => STRONG_ACCENT_RE.test(s));
+  if (idx !== -1) return idx;
+  idx = lower.findIndex((s) => TILDE_RE.test(s));
+  if (idx !== -1) return idx;
+
+  const word = lower.join('');
+  // Paroxítonas: terminadas em a, e, o (com ou sem s), em, ens, am
+  if (/(a|e|o|as|es|os|em|ens|am)$/.test(word)) return n - 2;
+  // Oxítonas: terminadas em i, u, r, l, z, x, n, im, um...
+  return n - 1;
+}
+
+function accentNucleus(syl, open) {
+  if (ANY_ACCENT_RE.test(syl)) return syl;
+  const chars = [...syl];
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    if (!'aeiou'.includes(ch)) continue;
+    // Em QUE/QUI/GUE/GUI (e QUA), o U não é o núcleo da sílaba
+    if (ch === 'u' && i > 0 && 'qg'.includes(chars[i - 1]) && i + 1 < chars.length && 'aeiou'.includes(chars[i + 1])) {
+      continue;
+    }
+    const next = chars[i + 1] || '';
+    const after = chars[i + 2];
+    const isNasal = (next === 'm' || next === 'n') && (!after || !VOWELS.includes(after));
+    const table = isNasal ? NASAL_ACCENT : open ? OPEN_ACCENT : CLOSED_ACCENT;
+    chars[i] = table[ch] || ch;
+    return chars.join('');
+  }
+  return syl;
+}
+
+/** Reescreve começos de sílaba que nenhum narrador consegue ler isolados. */
+function respellOnset(syl) {
+  let s = syl;
+  if (s.startsWith('ç')) s = 's' + s.slice(1);
+  if (s.startsWith('ch')) s = 'x' + s.slice(2);
+  if (s.startsWith('lh') || s.startsWith('nh')) {
+    const base = s[0];
+    const rest = s.slice(2);
+    // "lhi" -> "li"; "lha" -> "lia"; "lhô" -> "liô"
+    s = /^[iíî]/.test(rest) ? base + rest : base + 'i' + rest;
+  }
+  return s;
+}
+
+/**
+ * Sílabas átonas curtas que motores TTS costumam ler como sigla de estado,
+ * símbolo químico, algarismo romano ou palavra em inglês ("ni" -> "N-I",
+ * "bus" -> inglês, "com" -> ".com", "ba" -> "Bahia", "es" -> "Espírito Santo").
+ */
+const ACRONYM_SAFE_MAP = {
+  a: 'á', e: 'ê', o: 'ô',
+  al: 'ál', an: 'ãn', en: 'êm', es: 'ês', ex: 'ês',
+  com: 'côm', bus: 'bús',
+  ba: 'bá', ca: 'cá', ma: 'má', na: 'ná', pa: 'pá', sa: 'sá', va: 'vá',
+  ce: 'cê', de: 'dê', fe: 'fê', ge: 'gê', ne: 'nê', pe: 'pê', re: 'rê', se: 'sê',
+  bi: 'bí', ci: 'cí', di: 'dí', fi: 'fí', gi: 'gí', li: 'lí', mi: 'mí',
+  ni: 'ní', pi: 'pí', ri: 'rí', si: 'sí', ti: 'tí', vi: 'ví', xi: 'xí',
+  co: 'cô', go: 'gô', ro: 'rô', to: 'tô'
 };
 
 /**
- * Converte uma sílaba isolada para sua grafia fonética segura em PT-BR,
- * evitando que o sintetizador leia siglas (ex.: "ni" -> "N-I") ou inglês ("bus").
+ * Converte UMA sílaba em uma grafia que o narrador lê corretamente.
+ * @param {string} syl sílaba original (ex.: "lho")
+ * @param {{stressed?: boolean, isFinal?: boolean, open?: boolean}} ctx
  */
-export function toSpeakableSyllable(syl) {
-  const clean = String(syl || '').trim().toLowerCase();
-  if (!clean) return '';
-  if (SYLLABLE_PHONETIC_MAP[clean]) return SYLLABLE_PHONETIC_MAP[clean];
+export function toSpeakableSyllable(syl, ctx = {}) {
+  const { stressed = true, isFinal = false, open = false } = ctx;
+  let s = String(syl || '').trim().toLowerCase();
+  if (!s) return '';
 
-  // Fallback genérico para sílabas futuras: acentua a primeira vogal não acentuada
-  if (/[áàâãéêíóôõú]/.test(clean)) return clean;
-  const accentMap = { a: 'á', e: 'ê', i: 'í', o: 'ô', u: 'ú' };
-  return clean.replace(/[aeiou]/, (v) => accentMap[v] || v);
+  if (stressed) {
+    s = accentNucleus(s, open);
+  } else if (isFinal) {
+    // Vogal final fraca no português do Brasil: "o" soa "u", "e" soa "i"
+    s = s.replace(/o(s?)$/, 'u$1').replace(/e(s?)$/, 'i$1');
+  }
+
+  s = respellOnset(s);
+
+  if (!stressed && ACRONYM_SAFE_MAP[s]) {
+    s = ACRONYM_SAFE_MAP[s];
+  }
+  return s;
 }
+
+/** Monta a lista de sílabas "faláveis" para uma palavra inteira. */
+export function buildSyllableTokens(syllables, fullWord = '', override = null) {
+  if (Array.isArray(override) && override.length === syllables.length) {
+    return override.slice();
+  }
+  const word = (fullWord || syllables.join('')).toLowerCase();
+  const stressIdx = findStressIndex(syllables);
+  const open = OPEN_STRESS_WORDS.has(word);
+  const last = syllables.length - 1;
+  return syllables.map((syl, i) =>
+    toSpeakableSyllable(syl, { stressed: i === stressIdx, isFinal: i === last, open })
+  );
+}
+
 
 /**
  * Pontua vozes PT-BR priorizando qualidade natural (Neural/Online/Google/Apple)
@@ -358,7 +327,7 @@ class SpeechEngine {
    * fonética corrigida (ex.: "ni" -> "ní", "bus" -> "bús").
    * Ao final, pronuncia a palavra inteira para reforçar a síntese auditiva.
    */
-  speakSyllables(syllables, onStep, onComplete, fullWord = '') {
+  speakSyllables(syllables, onStep, onComplete, fullWord = '', speakOverride = null) {
     this.stop();
     if (!syllables || !syllables.length) {
       if (onComplete) onComplete();
@@ -366,6 +335,7 @@ class SpeechEngine {
     }
 
     const token = this.playbackToken;
+    const spokenTokens = buildSyllableTokens(syllables, fullWord, speakOverride);
 
     // Modo alternativo: apenas batidas rítmicas de palma + palavra inteira devagar no final
     if (this.syllableMode === 'claps-only' || !this.supported || this.muted) {
@@ -414,7 +384,7 @@ class SpeechEngine {
       this.playClap();
       if (onStep) onStep(idx);
 
-      const spokenSyl = toSpeakableSyllable(syllables[idx]);
+      const spokenSyl = spokenTokens[idx];
       const u = new SpeechSynthesisUtterance(spokenSyl);
       u.lang = this.selectedVoice?.lang || 'pt-BR';
       if (this.selectedVoice) u.voice = this.selectedVoice;

@@ -9,11 +9,15 @@ const STORAGE_KEY = 'som-e-hora-progress-v1';
 
 const SKILL_LABELS = {
   'encontro-lr': 'Encontros com L e R (placa, prato, simples...)',
-  'digrafo-lh': 'Dígrafo LH (folha, coelho, bolha...)',
+  'digrafo-lh': 'Dígrafos LH e NH (piolho, folha, galinha...)',
   'ch-x': 'CH e X com som de CH (peixe, mochila, chuva...)',
-  silabas: 'Separação de Sílabas (ô-ni-bus, es-co-la...)',
+  'sons-diversos': 'Pares de Sons (RR, P/B, F/V, T/D...)',
+  ortografia: 'Ortografia (RR, S/SS/Ç, M/N, QU/GU)',
+  'trava-linguas': 'Trava-línguas (Articulação da Fala)',
+  silabas: 'Separação de Sílabas (ô-ni-bus, pi-o-lho, sa-ú-de...)',
   ditado: 'Ditado & Escrita',
-  relogio: 'Relógio Analógico'
+  relogio: 'Relógio Analógico (12h)',
+  'relogio-24h': 'Relógio 24 Horas (+12 / −12)'
 };
 
 const TAB_TITLES = {
@@ -36,9 +40,13 @@ function defaultProgress() {
       'encontro-lr': { ok: 0, total: 0 },
       'digrafo-lh': { ok: 0, total: 0 },
       'ch-x': { ok: 0, total: 0 },
+      'sons-diversos': { ok: 0, total: 0 },
+      ortografia: { ok: 0, total: 0 },
+      'trava-linguas': { ok: 0, total: 0 },
       silabas: { ok: 0, total: 0 },
       ditado: { ok: 0, total: 0 },
-      relogio: { ok: 0, total: 0 }
+      relogio: { ok: 0, total: 0 },
+      'relogio-24h': { ok: 0, total: 0 }
     }
   };
 }
@@ -268,6 +276,10 @@ class App {
 
     document.getElementById('btn-test-syllables')?.addEventListener('click', () => {
       speech.speakSyllables(['ô', 'ni', 'bus'], null, null, 'ônibus');
+    });
+
+    document.getElementById('btn-test-piolho')?.addEventListener('click', () => {
+      speech.speakSyllables(['pi', 'o', 'lho'], null, null, 'piolho');
     });
 
     const resetBtn = document.getElementById('btn-reset-progress');

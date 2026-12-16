@@ -76,6 +76,23 @@ function diagnoseSyllableMistake(word, expectedSyllables, userCuts) {
     }
   }
 
+  // 2b. Hiato: duas vogais que deveriam ficar em sílabas separadas (sa-ú-de, po-e-ta)
+  for (const cut of expectedCuts) {
+    if (!userCuts.has(cut) && cut + 1 < chars.length && isVowel(chars[cut]) && isVowel(chars[cut + 1])) {
+      return `Aqui tem um <strong>hiato</strong>: as vogais <strong>${chars[cut].toUpperCase()}</strong> e <strong>${chars[cut + 1].toUpperCase()}</strong> soam separadas, cada uma na sua palma. Por isso elas ficam em sílabas diferentes!`;
+    }
+  }
+
+  // 2c. Ditongo ou QU/GU cortados no meio (di-nhei-ro, quei-jo)
+  for (const cut of userCuts) {
+    if (!expectedCuts.has(cut) && cut + 1 < chars.length && isVowel(chars[cut]) && isVowel(chars[cut + 1])) {
+      if (chars[cut] === 'u' && cut > 0 && (chars[cut - 1] === 'q' || chars[cut - 1] === 'g')) {
+        return `O <strong>${(chars[cut - 1] + 'u').toUpperCase()}</strong> anda sempre junto com a vogal seguinte. Não corte depois do U!`;
+      }
+      return `As vogais <strong>${(chars[cut] + chars[cut + 1]).toUpperCase()}</strong> saem juntas, numa palma só (é um <strong>ditongo</strong>). Elas ficam na mesma sílaba!`;
+    }
+  }
+
   // 3. Checa o padrão clássico "on-ib-us" (consoante entre duas vogais ficando presa à vogal anterior!)
   for (const cut of userCuts) {
     if (!expectedCuts.has(cut) && cut > 0 && cut + 1 < chars.length) {
@@ -102,7 +119,7 @@ function diagnoseSyllableMistake(word, expectedSyllables, userCuts) {
 }
 
 export function createSyllablesModule(container, { recordResult }) {
-  let filter = 'featured'; // 'featured' | 'encontro-l' | 'encontro-r' | 'digrafos' | 'all'
+  let filter = 'featured'; // 'featured' | 'encontro-l' | 'encontro-r' | 'digrafos' | 'outros' | 'hiatos' | 'longas' | 'all'
   let queue = [];
   let current = null;
   let userCuts = new Set();
@@ -113,7 +130,7 @@ export function createSyllablesModule(container, { recordResult }) {
     if (filter === 'featured') {
       // Começa garantindo "ônibus" e palavras-chave logo nas primeiras rodadas!
       const priority = WORDS.filter((w) =>
-        ['ônibus', 'simples', 'placa', 'prato', 'coelho', 'chocolate', 'abacaxi', 'cachorro', 'bicicleta', 'passarinho', 'escola', 'amigo', 'borboleta', 'estrela', 'palhaço'].includes(w.word)
+        ['ônibus', 'simples', 'placa', 'prato', 'coelho', 'piolho', 'galinha', 'chocolate', 'abacaxi', 'cachorro', 'carro', 'bicicleta', 'passarinho', 'escola', 'saúde', 'borboleta', 'estrela', 'palhaço', 'hipopótamo'].includes(w.word)
       );
       const rest = priority.filter((w) => w.word !== 'ônibus');
       return [...shuffle(rest), priority.find((w) => w.word === 'ônibus')].filter(Boolean);
@@ -121,8 +138,13 @@ export function createSyllablesModule(container, { recordResult }) {
     if (filter === 'encontro-l') return shuffle(WORDS.filter((w) => w.category === 'encontro-l'));
     if (filter === 'encontro-r') return shuffle(WORDS.filter((w) => w.category === 'encontro-r'));
     if (filter === 'digrafos') {
-      return shuffle(WORDS.filter((w) => ['digrafo-lh', 'digrafo-ch', 'x-som-ch'].includes(w.category)));
+      return shuffle(WORDS.filter((w) => ['digrafo-lh', 'digrafo-nh', 'digrafo-ch', 'x-som-ch', 'gu-qu'].includes(w.category)));
     }
+    if (filter === 'outros') {
+      return shuffle(WORDS.filter((w) => ['r-forte', 'coda-r', 'som-s', 'm-n'].includes(w.category)));
+    }
+    if (filter === 'hiatos') return shuffle(WORDS.filter((w) => w.focus === 'hiato' || w.word === 'rainha'));
+    if (filter === 'longas') return shuffle(WORDS.filter((w) => w.syllables.length >= 4));
     return shuffle(WORDS);
   }
 
@@ -216,7 +238,8 @@ export function createSyllablesModule(container, { recordResult }) {
         activeClapIdx = -1;
         container.querySelectorAll('.clap-pill').forEach((el) => el.classList.remove('is-clapping'));
       },
-      current.word
+      current.word,
+      current.speak
     );
   }
 
@@ -278,7 +301,10 @@ export function createSyllablesModule(container, { recordResult }) {
           <button type="button" class="chip ${filter === 'featured' ? 'is-active' : ''}" data-filter="featured">⭐ Especiais (Ônibus, Simples...)</button>
           <button type="button" class="chip ${filter === 'encontro-l' ? 'is-active' : ''}" data-filter="encontro-l">Encontros com L</button>
           <button type="button" class="chip ${filter === 'encontro-r' ? 'is-active' : ''}" data-filter="encontro-r">Encontros com R</button>
-          <button type="button" class="chip ${filter === 'digrafos' ? 'is-active' : ''}" data-filter="digrafos">LH, CH e X</button>
+          <button type="button" class="chip ${filter === 'digrafos' ? 'is-active' : ''}" data-filter="digrafos">LH, NH, CH, X, QU</button>
+          <button type="button" class="chip ${filter === 'outros' ? 'is-active' : ''}" data-filter="outros">RR, R no fim, SS, M/N</button>
+          <button type="button" class="chip ${filter === 'hiatos' ? 'is-active' : ''}" data-filter="hiatos">Vogais separadas (sa-ú-de)</button>
+          <button type="button" class="chip ${filter === 'longas' ? 'is-active' : ''}" data-filter="longas">Palavras longas</button>
           <button type="button" class="chip ${filter === 'all' ? 'is-active' : ''}" data-filter="all">Todas</button>
         </div>
 

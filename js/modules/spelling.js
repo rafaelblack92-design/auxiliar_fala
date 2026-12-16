@@ -135,7 +135,7 @@ export function createSpellingModule(container, { recordResult }) {
     if (cat === 'encontro-l' || cat === 'encontro-r') return 'encontro-lr';
     if (cat === 'digrafo-lh') return 'digrafo-lh';
     if (cat === 'digrafo-ch' || cat === 'x-som-ch') return 'ch-x';
-    return 'ditado';
+    return 'ortografia';
   }
 
   function evaluateAttempt(attempt) {
@@ -198,7 +198,7 @@ export function createSpellingModule(container, { recordResult }) {
       .map((id) => deck.find((t) => t.id === id)?.ch || '')
       .join('');
 
-    const catChips = ['all', 'encontro-l', 'encontro-r', 'digrafo-lh', 'digrafo-ch', 'x-som-ch']
+    const catChips = ['all', ...Object.keys(CATEGORY_META).filter((k) => k !== 'silabas')]
       .map((key) => {
         const label = key === 'all' ? 'Todas' : CATEGORY_META[key].shortLabel;
         return `<button type="button" class="chip ${category === key ? 'is-active' : ''}" data-cat="${key}">${escapeHtml(label)}</button>`;
